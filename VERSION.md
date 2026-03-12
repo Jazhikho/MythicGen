@@ -2,12 +2,23 @@
 
 ## Current
 
-- Version: `0.0.3`
+- Version: `0.0.5`
 - Date: `2026-03-12`
-- Type: `feat`
-- Summary: Implement the Cosmology Dossier Alpha slice with deterministic generation, exports, samples, and release docs.
+- Type: `docs`
+- Summary: Record the repository bootstrap and cosmology alpha work in the AI assistance log, including GPT-5.4 brainstorming credit.
 
 ## History
+
+### 0.0.5
+
+- Expanded `Docs/AI-Assistance-Log.md` to record the repository bootstrap, cosmology dossier alpha implementation, release planning, and validation steps.
+- Added explicit GPT-5.4 Thinking brainstorming and planning credit alongside Codex implementation attribution.
+
+### 0.0.4
+
+- Added a project-specific AI use statement at the repository root.
+- Added `Docs/AI-Assistance-Log.md` for significant AI-assisted artifacts.
+- Updated contributor workflow and source review rules to require human review, AI provenance logging, and verification of AI-suggested claims.
 
 ### 0.0.3
 
