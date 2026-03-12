@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mythicworldgen.local/schemas/CosmologyDossier.v1.schema.json",
+  "title": "MythicWorldGen Cosmology Dossier v1",
+  "type": "object",
+  "required": [
+    "WorldName",
+    "GenerationSpec",
+    "Provenance",
+    "CosmologyDossier"
+  ],
+  "properties": {
+    "WorldName": {
+      "type": "string"
+    },
+    "GenerationSpec": {
+      "type": "object",
+      "required": [
+        "WorldName",
+        "Seed",
+        "CosmologyArchetypeId",
+        "OutputProfileId",
+        "SchemaId"
+      ]
+    },
+    "Provenance": {
+      "type": "object",
+      "required": [
+        "Seed",
+        "GeneratorVersion",
+        "SchemaVersion",
+        "SourceId",
+        "ArchetypeId",
+        "ExportFormatId"
+      ]
+    },
+    "CosmologyDossier": {
+      "type": "object",
+      "required": [
+        "Archetype",
+        "CreationOriginFrame",
+        "DivineOrder",
+        "SoulModel",
+        "ResurrectionRules",
+        "SacredGeography",
+        "MonsterOntology",
+        "CosmologicalTensions",
+        "StoryHooks",
+        "FutureImplications"
+      ]
+    }
+  }
+}
+

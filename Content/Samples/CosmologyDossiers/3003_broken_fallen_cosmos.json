@@ -1,0 +1,82 @@
+{
+  "WorldName": "Shatterhollow",
+  "GenerationSpec": {
+    "WorldName": "Shatterhollow",
+    "Seed": 3003,
+    "CosmologyArchetypeId": "broken_fallen_cosmos",
+    "OutputProfileId": "writer_and_neutral",
+    "SchemaId": "mythicworldgen.cosmology-dossier.v1"
+  },
+  "Provenance": {
+    "Seed": 3003,
+    "GeneratorVersion": "0.0.3-cosmology-alpha",
+    "SchemaVersion": "0.1.0.0-draft",
+    "SourceId": "domain.cosmology.generator",
+    "ArchetypeId": "broken_fallen_cosmos",
+    "ExportFormatId": "json.cosmology_dossier.v1"
+  },
+  "CosmologyDossier": {
+    "Archetype": {
+      "Id": "broken_fallen_cosmos",
+      "DisplayName": "Broken/Fallen Cosmos",
+      "Summary": "Reality bears the scars of an ancient rupture that still shapes every institution.",
+      "TensionPattern": "The world is organized around repair, denial, exploitation, or survival after the break."
+    },
+    "CreationOriginFrame": "Reality endures on repaired seams, and every culture lives in the debris of a catastrophic break.",
+    "DivineOrder": {
+      "CosmicArrangement": "The divine order is fragmented: absent gods, maimed powers, and institutions built around partial truths.",
+      "MortalLegitimacy": "Rulers justify themselves by promising protection from the break's lingering corruption.",
+      "RitualObligation": "Ritual focuses on sealing tears, cleansing corruption, and remembering what was lost without reopening it.",
+      "FailureMode": "When the order fails, reality thins: ghosts linger, laws unravel, and monsters cross old fault lines."
+    },
+    "SoulModel": {
+      "SoulOrigin": "Souls are treated as shards of an original whole, each carrying damage as well as identity.",
+      "PostDeathPath": "Death exposes souls to old fractures, so the afterlife is navigated rather than simply entered.",
+      "AncestorRelationship": "Ancestors are revered as survivors who learned how to remain themselves in a wounded cosmos.",
+      "SoulRisk": "Souls can splinter into echoes or predatory remnants tied to sites of ancient ruin."
+    },
+    "ResurrectionRules": {
+      "IsPossible": true,
+      "AccessRule": "Only those retrieved before their souls splinter completely may be returned.",
+      "Cost": "Each return risks reopening a sealed fracture or importing corruption into the living community.",
+      "SocialConsequence": "Returned people become symbols in struggles over whether the world should be healed or exploited."
+    },
+    "SacredGeography": {
+      "LandscapePattern": "Sacred geography follows scars: broken mountains, ash deserts, drowned sanctuaries, and repaired fault shrines.",
+      "SacredSites": "Ruined capitals and failed heavens function as pilgrimage destinations and warning monuments alike.",
+      "PilgrimagePattern": "Communities send specialists to maintain the seals that keep old damage contained.",
+      "BoundaryTaboo": "No one may claim ruins of the old world without rites that test for lingering corruption."
+    },
+    "MonsterOntology": {
+      "OriginFrame": "Monsters are remnants of the break: warped survivors, escaped fragments, or wounds that learned to hunt.",
+      "ClassificationLogic": "The key distinction is whether a being can still be restored or must be sealed away.",
+      "ContainmentPractice": "Containment combines exorcism, sealing, quarantine, and political control of ruined zones."
+    },
+    "CosmologicalTensions": [
+      "Powerful factions disagree on whether the ancient rupture should be healed, weaponized, or accepted as the world's true condition.",
+      "Communities closest to fracture zones bear the greatest danger yet hold the knowledge everyone else needs."
+    ],
+    "StoryHooks": {
+      "Hooks": [
+        "In Shatterhollow, a sealed ruin has begun returning the dead in altered bodies, and rival orders disagree whether this is healing or renewed collapse.",
+        "A monster long treated as a ruin-born predator claims to remember the world before the fall and offers terms."
+      ],
+      "PromptQuestions": [
+        "Which institutions are morally compromised by their dependence on managed catastrophe?",
+        "Who decides whether the world should be repaired, and what would be lost if repair succeeded?"
+      ]
+    },
+    "FutureImplications": [
+      "Settlement generators should distinguish safe heartlands from wound economies and seal-frontier communities.",
+      "Later species and conflict systems should track exposure to ruins, access to repair knowledge, and corruption management."
+    ]
+  },
+  "Species": [],
+  "Cultures": [],
+  "Contacts": [],
+  "History": {
+    "Events": []
+  },
+  "Settlements": [],
+  "Conflicts": []
+}

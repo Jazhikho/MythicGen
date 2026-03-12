@@ -1,0 +1,13 @@
+.godot/
+.mono/
+.import/
+build/
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.tmp
+*.log
+*.nupkg
+*.sln.docstates
