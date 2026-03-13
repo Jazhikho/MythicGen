@@ -11,7 +11,7 @@
 - 2D debug preview and globe preview
 - Equirectangular surface support, land/liquid/surface class/river treatment
 
-See Design Document Section 26 (SurfaceView Design Document) for full spec.
+See Design Document Section 9.1 (SurfaceView) for full spec.
 
 ## What This Release Is Not
 

@@ -5,14 +5,14 @@ This log records significant AI-assisted artifacts for MythicWorldGen.
 ## 2026-03-13 (final review pass)
 
 - Tool or model used: Cursor/Codex (edits per user final review)
-- Task purpose: Apply final-pass changes: subordinate versioning in AGENTS (Repo Discipline); delete Content/Samples/CosmologyDossiers/README.md (rejected); reorganize Design Document for flow and remove optional name section; renumber SurfaceView 27→26; update cross-references; record acceptances and rejections in AI-Assistance-Log
-- Input materials used: User acceptances/rejections (README accepted; CosmologyDossiers README found, rejected; AGENTS accepted with Repo Discipline versioning change; VERSION accepted; Design Document reorganized, optional names removed; Roadmap, ProjectStructure, ReleaseScope, ReleaseNotes.draft, SourceReviewProcedure, ResearchMap, AnnotatedBibliography accepted with user edits where noted)
-- What AI produced: AGENTS.md versioning subordinated under Repo Discipline (single line, no duplicate section). Design Document: sections 2–5 reordered (2 Product Identity, 3 Design Goals, 4 Problem Statement, 5 Core Pillars); section 26 Optional Alternative Names removed; SurfaceView renumbered from 27 to 26 (all 27.x→26.x); cross-references in Roadmap, ReleaseScope, ProjectStructure updated to Section 26. Content/Samples/CosmologyDossiers/README.md deleted.
-- What the user accepted: README. AGENTS (with versioning subordinated). VERSION. Design Document (reorganized; MythicWorldGen as title; optional names section removed). Roadmap (with user edits). ProjectStructure. ReleaseScope. ReleaseNotes.draft. SourceReviewProcedure. ResearchMap. AnnotatedBibliography.
+- Task purpose: Apply final-pass changes: subordinate versioning in AGENTS (Repo Discipline); delete Content/Samples/CosmologyDossiers/README.md (rejected); reorganize Design Document for flow and remove optional name section; renumber SurfaceView 27→26; move SurfaceView into Part IV as Section 9.1, ASCOPE/PMESII as Section 9.2 (technical architecture ordered by release); update cross-references; record acceptances and rejections in AI-Assistance-Log
+- Input materials used: User acceptances/rejections (README accepted; CosmologyDossiers README found, rejected; AGENTS accepted with Repo Discipline versioning change; VERSION accepted; Design Document reorganized, optional names removed, technical architecture by release; Roadmap, ProjectStructure, ReleaseScope, ReleaseNotes.draft, SourceReviewProcedure, ResearchMap, AnnotatedBibliography accepted with user edits where noted)
+- What AI produced: AGENTS.md versioning subordinated under Repo Discipline (single line, no duplicate section). Design Document: Part IV technical architecture organized by release (9.1 SurfaceView v0.1 first, 9.2 ASCOPE/PMESII v0.2 second); sections 2–5 reordered; section 26 Optional Alternative Names removed; SurfaceView moved from standalone Section 26 into Part IV as Section 9.1 (26.x→9.1.x); former Section 9 renumbered to 9.2.1–9.2.10; cross-references updated to Section 9.1. Content/Samples/CosmologyDossiers/README.md deleted.
+- What the user accepted: README. AGENTS (with versioning subordinated). VERSION. **Design Document (reorganized; MythicWorldGen as title; optional names removed; technical architecture by release; SurfaceView as 9.1, ASCOPE/PMESII as 9.2)—accepted.** Roadmap (with user edits). ProjectStructure. ReleaseScope. ReleaseNotes.draft. SourceReviewProcedure. ResearchMap. AnnotatedBibliography.
 - What the user rejected: Content/Samples/CosmologyDossiers/README.md (found and deleted).
 - What the user changed: User edits to Roadmap as noted by user.
 - Validation method used: Alignment with user final review checklist
-- Final approver: Final pass for review; user sign-off
+- Final approver: User signed off on all listed files (README, AGENTS, VERSION, Design Document, Roadmap, ProjectStructure, ReleaseScope, ReleaseNotes.draft, SourceReviewProcedure, ResearchMap, AnnotatedBibliography).
 - Credit: Cursor/Codex for edits; user for direction and acceptances
 
 ## 2026-03-13
@@ -21,11 +21,11 @@ This log records significant AI-assisted artifacts for MythicWorldGen.
 - Task purpose: Consolidate docs per user direction: merge Workflow into AGENTS; remove Five Layers/Spine from AGENTS; add AI provenance/workflow to AGENTS; remove StarGen from Design Document (move to Annex A); reorganize Roadmap efforts (unnumbered Research, reorder); make ProjectStructure current layout; merge release drafts into single ReleaseNotes.draft.md (GitHub, Itch, Patreon, run instructions); reject and remove ExportFormats, ArchetypeInfluences, Provenance, ToReview.md, folder READMEs; accept AI-Use-Statement and VERSION
 - Input materials used: User feedback; `AGENTS.md`; `Docs/Workflow.md`; `AI-Use-Statement.md`; `Docs/DesignDocument.md`; `Docs/Roadmap.md`; `Docs/ProjectStructure.md`; `Docs/Releases/v0.1.0.0/*`; folder READMEs
 - What AI produced: AGENTS.md rewritten (Workflow merged, Five Layers/Spine removed, AI provenance logging added); Design Document StarGen moved to Annex A, opening and section 6 updated; Roadmap efforts restructured (Research unnumbered, efforts reordered 1–9); ProjectStructure rewritten as current-layout reference; ReleaseNotes.draft.md created (GitHub, Itch, Patreon, run instructions); ReleaseScope, SourceReviewProcedure, README, AI-Assistance-Log, VERSION updated; Workflow.md, GitHubReleaseNotes.draft.md, RunInstructions.md, ItchIoPageCopy.draft.md, Content/README.md, Schemas/README.md, Compatibility/README.md, Concepts/README.md, ToReview.md deleted (ExportFormats, ArchetypeInfluences, Provenance already absent)
-- What the user accepted: AI-Use-Statement.md; VERSION.md (pending re-review after corrections). Doc consolidation and structure changes as specified.
+- What the user accepted: AI-Use-Statement.md; VERSION.md; doc consolidation and structure changes as specified.
 - What the user rejected: ExportFormats.md, ArchetypeInfluences.md, Provenance.md (rejected outright; not needed now). ToReview.md (wrong format; to be reintroduced with research). Folder READMEs (redundant with ProjectStructure, roadmap). CosmologyDossier review deferred.
 - What the user changed: Direction only; implementation by Cursor/Codex
 - Validation method used: Alignment with user checklist
-- Final approver: Pending user review of updated docs
+- Final approver: Approved (user accepted consolidated docs in final review pass)
 - Credit: Cursor/Codex for consolidation and edits
 
 ## 2026-03-13
@@ -34,11 +34,11 @@ This log records significant AI-assisted artifacts for MythicWorldGen.
 - Task purpose: Add SurfaceView design spec to the Design Document as a formal subsystem spec; integrate GPT-drafted content and insert review callouts for human attention during review
 - Input materials used: User-provided SurfaceView design document (drafted by GPT from user intentions and prototypes); `Docs/DesignDocument.md`; `AGENTS.md`; `AI-Use-Statement.md`
 - What AI produced: GPT produced the initial SurfaceView design document. Cursor/Codex integrated it as Section 26 of `DesignDocument.md` (subsections 26.1–26.21; formerly 27; optional names section later removed and SurfaceView renumbered). Inserted **REVIEW:** callouts at: pipeline alignment with FactStore/materialization; engine-agnostic vs Godot layer split for SurfaceDataPackage; WorldId/Seed/provenance alignment; SurfaceType semantics and human design ownership; emissive/sacred/magical semantics and Design Law; surface class IDs vs prebaked open question; magical/symbolic overlays data-driven; Godot type boundary; class list vs Section 9/AGENTS; and open questions resolution
-- What the user accepted: Section 26 (SurfaceView) adopted as basis for v0.1 scope (tacit: user rescoped release to SurfaceView vertical slice). Content remains under review during implementation.
+- What the user accepted: Section 9.1 (SurfaceView) adopted as basis for v0.1 scope (tacit: user rescoped release to SurfaceView vertical slice). Design Document including SurfaceView spec accepted by user 2026-03-13.
 - What the user rejected: None recorded
 - What the user changed: None to the spec yet; release scope updated separately to make SurfaceView the v0.1 vertical slice
 - Validation method used: Manual review of document structure and cross-references; alignment with AGENTS.md and Design Document Section 9
-- Final approver: Pending user approval (spec content still in play for v0.1 implementation)
+- Final approver: Approved (Design Document containing SurfaceView as Section 9.1 accepted by user)
 - Credit: GPT for initial SurfaceView design draft from user intentions and prototypes; Cursor/Codex for integration into Design Document and review callouts
 
 ## 2026-03-13

@@ -30,7 +30,7 @@ Bootstrap is complete when the repository:
 - After bootstrap, substantive work happens on short-lived branches named `codex/<effort-slug>`.
 - Keep code changes aligned to an effort in `Docs/Roadmap.md`.
 - If a requested feature does not fit an active effort, add a new effort before implementing.
-- **Versioning** (record every change in `VERSION.md`): feature work increments `0.0.1`; bug fixes `0.0.0.1`; refactors `0.1` and reset lower fields. **Commit the repository when updating VERSION.md** so version history and code stay in sync.
+- **Versioning** (record every change in `VERSION.md`): feature work increments `0.0.1` and reset lower fields; bug fixes and document only changes `0.0.0.1`; refactors `0.1` and reset lower fields. **Commit the repository when updating VERSION.md** so version history and code stay in sync.
 
 ## Build and Test
 

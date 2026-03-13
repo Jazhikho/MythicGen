@@ -38,7 +38,7 @@ This document reflects the **current** project layout so contributors can find w
 ### Docs and scripts
 
 - `Docs/` — product and workflow documentation
-  - `DesignDocument.md` — vision, World Model, technical architecture, SurfaceView spec (Section 26), Annex A (StarGen)
+  - `DesignDocument.md` — vision, World Model, technical architecture, SurfaceView spec (Section 9.1), Annex A (StarGen)
   - `ProjectStructure.md` — this document
   - `Roadmap.md` — version focus, efforts, gates
   - `AI-Assistance-Log.md` — record of significant AI-assisted artifacts

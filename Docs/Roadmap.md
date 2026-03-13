@@ -6,7 +6,7 @@ Godot 4.6.1 | C#-first runtime | deterministic generation | license-aware worldb
 
 Work is organized as efforts. Contributors pick an effort and keep implementation aligned with deterministic generation, neutral schemas, clear provenance, and visible licensing boundaries.
 
-**First milestone (v0.1)**: SurfaceView vertical slice—data contract, validation, Godot texture pipeline, globe rendering, beauty and debug modes. See Design Document Section 26. Later milestones: one default model pack, region generator, matrix viewer, trace view, and authoring loop (v0.2+).
+**First milestone (v0.1)**: SurfaceView vertical slice—data contract, validation, Godot texture pipeline, globe rendering, beauty and debug modes. See Design Document Section 9.1 (SurfaceView). Later milestones: one default model pack, region generator, matrix viewer, trace view, and authoring loop (v0.2+).
 
 ## Version Focus
 
@@ -18,7 +18,7 @@ Work is organized as efforts. Contributors pick an effort and keep implementatio
 
 ## Current Slice
 
-v0.1.0.0 is scoped to **SurfaceView** as the first shipped vertical slice. Work before release: implement SurfaceView per Section 26 (data contract, validator, texture pipeline, Godot integration, preview), then release engineering, documentation polish, and quality fixes.
+v0.1.0.0 is scoped to **SurfaceView** as the first shipped vertical slice. Work before release: implement SurfaceView per Section 9.1 (data contract, validator, texture pipeline, Godot integration, preview), then release engineering, documentation polish, and quality fixes.
 
 The design framework (five layers, FactStore spine, ASCOPE/PMESII matrix, Resource-based model data, editor plugin) is documented in `Docs/DesignDocument.md` Section 9 and `Docs/ProjectStructure.md`. Migration to the target structure proceeds alongside or after the SurfaceView slice.
 
@@ -41,7 +41,7 @@ The design framework (five layers, FactStore spine, ASCOPE/PMESII matrix, Resour
 | ID Number | Name | Summary | Gates |
 |------:|------|---------|-------|
 | 1 | Bootstrap and workflow | Establish repo layout, runtime shell, docs, tests, and license boundaries. | — |
-| 2 | SurfaceView (v0.1) | Implement SurfaceView vertical slice: SurfaceDataPackage, validator, texture builder, material binder, globe + debug preview, beauty/debug modes. See Design Document Section 26. | World foundations and technical spine |
+| 2 | SurfaceView (v0.1) | Implement SurfaceView vertical slice: SurfaceDataPackage, validator, texture builder, material binder, globe + debug preview, beauty/debug modes. See Design Document Section 9.1 (SurfaceView). | World foundations and technical spine |
 | 3 | ASCOPE/PMESII-PT model (v0.2) | Build model infrastructure for ASCOPE/PMESII-PT analysis: matrix types (CellKey, WorldElement, NoteEntry), fact-driven pipeline, materialization pass. | World foundations and technical spine |
 | 4 | Cosmology engine (TBA) | Generate cosmology, soul models, sacred geography, and metaphysical constraints using fact-driven pipeline and model Resources. Deferred; release TBA. | World foundations and technical spine |
 | 5 | Species and interspecies contact | Model species origins, constraints, coexistence, friction, and contact outcomes using fact-driven pipeline and model Resources. | World foundations and technical spine |

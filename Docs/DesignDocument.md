@@ -568,9 +568,799 @@ The world model is therefore not an optional technical feature. It is a core exp
 
 ---
 
-# 9. Technical Architecture and Implementation Framework
+# Part IV. Technical architecture and implementation
 
-## 9.1 Overview
+Technical architecture is organized by **release plan**. **v0.1** delivers **SurfaceView** (rendering pipeline, SurfaceDataPackage, globe and debug preview). **v0.2** delivers the **ASCOPE/PMESII foundation** (five layers, FactStore spine, matrix model, materialization)—the infrastructure for world generation. SurfaceView is specified first (9.1), then the ASCOPE/PMESII foundation (9.2).
+
+---
+
+# 9.1 SurfaceView (v0.1)
+
+## Status
+
+Draft 1
+
+## Working Name
+
+**SurfaceView**
+
+## Purpose
+
+SurfaceView is the MythicWorldGen subsystem responsible for turning generated or authored world-surface data into a readable, attractive, and debuggable visual presentation on a 3D surface.
+
+SurfaceView does **not** generate world meaning. It renders world meaning that has already been produced elsewhere.
+
+Its job is to:
+
+* accept structured world surface data
+* validate and prepare that data for rendering
+* generate or bind render textures
+* apply those textures to a 3D surface in Godot using C# and shaders
+* support both beauty rendering and debug/analysis rendering
+
+## Design Law
+
+> SurfaceView consumes world meaning as data. It does not invent world meaning inside the shader.
+
+---
+
+## 9.1.1 Scope
+
+### In Scope
+
+SurfaceView will:
+
+* render a world surface onto a sphere or equivalent surface mesh
+* support texture-driven shading from generated data
+* support elevation-driven displacement or pseudo-relief
+* support visual treatment for land, water, rivers, climate, and surface classes
+* support multiple render modes for presentation and debugging
+* expose a stable data contract between world generation and rendering
+* be implemented in C# inside Godot from the beginning
+
+### Out of Scope
+
+SurfaceView will not:
+
+* perform world generation
+* perform continent detection or semantic analysis on the GPU
+* own biome generation logic
+* own hydrology simulation logic
+* be responsible for editor-side world authoring workflows beyond preview and inspection
+* solve local terrain streaming, planetary LOD, or first-person traversal in version 1
+
+---
+
+## 9.1.2 Goals
+
+### Functional Goals
+
+* Render a generated or authored world onto a 3D globe
+* Support both runtime-generated textures and prebuilt textures
+* Support a consistent data handoff from world model to material/shader
+* Support debug inspection of raw layers and derived layers
+* Keep the rendering pipeline portable inside the MythicWorldGen architecture
+
+### Non-Functional Goals
+
+* Clean separation of CPU responsibilities and GPU responsibilities
+* Engine-friendly implementation in Godot C#
+* Easy to extend without breaking the data contract
+* Good enough visual quality for previews, showcases, and editor inspection
+* Stable enough to become a foundation subsystem rather than a one-off experiment
+
+---
+
+## 9.1.3 Architectural Principle
+
+SurfaceView follows a strict CPU/GPU split.
+
+### CPU Responsibilities
+
+The CPU side must:
+
+* receive or construct surface data layers
+* validate dimensions, projection assumptions, and ranges
+* convert generator output into GPU-ready textures
+* optionally derive normal maps and packed textures
+* configure materials, textures, uniforms, and mesh bindings
+* expose debug metadata for editor inspection
+
+### GPU Responsibilities
+
+The shader side must:
+
+* sample provided textures
+* color and shade the surface
+* apply lighting, atmospheric edge effects, snow, rivers, and water response
+* optionally apply displacement or pseudo-relief
+
+### Explicit Non-Responsibility of the Shader
+
+The shader must not:
+
+* classify continents
+* detect landmasses
+* infer world rules
+* compute semantic world structure
+* replace the generator or analyzer
+
+---
+
+## 9.1.4 High-Level System Overview
+
+```text
+World Model / Surface Generator / Authored Data
+                |
+                v
+        SurfaceDataPackage
+                |
+                v
+          SurfaceValidator
+                |
+                v
+      SurfaceTextureBuilder
+                |
+                v
+      SurfaceMaterialBinder
+                |
+                v
+       Godot Mesh + Shader
+                |
+                v
+     Beauty / Debug / Analysis View
+```
+
+> **REVIEW:** Confirm this pipeline aligns with the existing FactStore → materialization flow in Section 9.2 and that SurfaceDataPackage is the handoff from “world meaning” to “view” rather than duplicating core domain types.
+
+---
+
+## 9.1.5 Core Data Contract
+
+The central contract for this subsystem is the `SurfaceDataPackage`.
+
+### Purpose
+
+`SurfaceDataPackage` is the render-facing representation of a world surface.
+It bundles raster layers, metadata, palette information, and render assumptions into one unit that can be validated and displayed.
+
+### Design Requirements
+
+* must be engine-agnostic in structure, even if currently implemented in Godot C#
+* must not depend on Godot node types for its internal meaning
+* must support optional layers
+* must support future extension without breaking old packages
+
+> **REVIEW:** Ensure SurfaceDataPackage lives in core/data (engine-agnostic) and that any Godot types (e.g. Image, ImageTexture) are only used in the Godot render layer, per AGENTS.md and Section 9.2.
+
+---
+
+## 9.1.6 SurfaceDataPackage Specification
+
+### 9.1.6.1 Metadata
+
+The package must include metadata describing how the layers should be interpreted.
+
+#### Required Metadata Fields
+
+* `WorldId`
+* `Seed`
+* `Width`
+* `Height`
+* `ProjectionType`
+* `WrapX`
+* `WrapY`
+* `SurfaceType`
+* `SeaLevelReference`
+* `ElevationMode`
+* `RenderProfile`
+
+#### Recommended Metadata Fields
+
+* `DisplayName`
+* `Description`
+* `Version`
+* `GeneratedAt`
+* `UnitsMetadata`
+* `Notes`
+
+> **REVIEW:** Align WorldId, Seed, and provenance fields with existing FactStore / generation provenance and VERSION.md conventions so rendering can trace back to a specific run.
+
+### 9.1.6.2 ProjectionType
+
+Version 1 will support:
+
+* `Equirectangular`
+* `FlatPreview`
+
+Future extensions may include:
+
+* `CubeMap`
+* `CubeSphere`
+* `Icosahedral`
+
+### 9.1.6.3 SurfaceType
+
+SurfaceType is a high-level classification describing the general rendering assumptions of the world surface.
+
+Examples:
+
+* `Terrestrial`
+* `Oceanic`
+* `Desert`
+* `Glacial`
+* `Volcanic`
+* `Barren`
+* `Other`
+
+> **REVIEW:** SurfaceType is semantic/categorical. Confirm this list is sufficient for your worlds and that you are not relying on AI to define or extend it; add/remove based on human design decisions.
+
+### 9.1.6.4 ElevationMode
+
+* `Normalized`
+* `PhysicalUnits`
+
+### 9.1.6.5 RenderProfile
+
+* `Beauty`
+* `Analysis`
+* `Debug`
+* `Material`
+
+---
+
+## 9.1.7 Raster Layer Specification
+
+SurfaceView consumes raster layers. These may be stored as arrays in memory, converted to Godot `Image` objects, and then uploaded to the GPU as textures.
+
+### 9.1.7.1 Required Layers
+
+#### Height Layer
+
+**Purpose:** terrain relief, ocean depth, snowline logic, displacement, normal generation
+
+* type: scalar
+* value range: normalized or physical units
+* required: yes
+
+#### Surface Class Layer
+
+**Purpose:** broad surface/material classification
+
+Two valid representations:
+
+* categorical IDs with palette lookup
+
+* prebaked color map
+
+* required: yes
+
+#### Liquid Mask
+
+**Purpose:** identifies oceans, seas, lakes, or other liquid coverage
+
+* type: binary or scalar mask
+* required: yes
+
+### 9.1.7.2 Recommended Layers
+
+#### River/Channel Mask
+
+**Purpose:** surface channels for rivers or equivalent visible flow features
+
+* type: binary or scalar mask
+* required: recommended
+
+#### Temperature Layer
+
+**Purpose:** snowline, climate tinting, analysis overlays
+
+* type: scalar
+* required: recommended
+
+#### Moisture or Precipitation Layer
+
+**Purpose:** biome blending, wetness, debug overlays
+
+* type: scalar
+* required: recommended
+
+#### Normal Layer
+
+**Purpose:** improved lighting on relief
+
+* type: vector encoded to RGB
+* required: optional but strongly recommended
+
+#### Roughness Layer
+
+**Purpose:** specular and material response
+
+* type: scalar
+* required: optional
+
+#### Emissive Layer
+
+**Purpose:** optional glowing regions such as lava, sacred sites, magical zones, or other special effects
+
+* type: scalar or color
+* required: optional
+
+> **REVIEW:** “Sacred sites, magical zones” are semantic; ensure these are driven by generator/authored data only and that the shader does not invent meaning (Design Law). Confirm emissive use fits project tone and licensing.
+
+---
+
+## 9.1.8 Surface Class Representation
+
+SurfaceView must support two strategies.
+
+### Strategy A: Surface Class IDs
+
+Advantages:
+
+* compact
+* palette-swappable
+* better for debug and analysis
+* easier to retheme visually
+
+Requirements:
+
+* nearest filtering
+* palette lookup in shader or CPU-side mapping
+
+### Strategy B: Prebaked Surface Colors
+
+Advantages:
+
+* simpler first pass
+* easy to inspect visually
+* fewer shader-side palette rules
+
+Requirements:
+
+* less semantic flexibility
+* harder to retheme globally
+
+### Version 1 Recommendation
+
+Support both, but start with:
+
+* surface class IDs internally
+* optional CPU-generated preview color texture for convenience
+
+> **REVIEW:** This is one of the “Initial Open Questions” (Section 9.1.20). Decide for v1: IDs only, prebaked only, or both, and document the choice.
+
+---
+
+## 9.1.9 Mesh Requirements
+
+### Version 1 Mesh Target
+
+Use a UV sphere or equivalent sphere mesh with valid equirectangular UVs.
+
+### Requirements
+
+* stable equirectangular UV mapping
+* known seam behavior
+* sufficient vertex density for mild displacement
+* predictable normal behavior
+
+### Known Limitations
+
+* polar distortion is inherent in equirectangular projection
+* visible seam risk exists at the dateline
+* high displacement exaggerates pole and seam artifacts
+
+### Version 1 Recommendation
+
+* use a UV sphere
+* keep displacement modest
+* accept projection limitations
+* focus on reliable preview rendering first
+
+---
+
+## 9.1.10 Shader Responsibilities
+
+### Required Shader Features
+
+* heightmap sampling
+* land/liquid distinction
+* surface class coloring
+* directional lighting
+* river overlay
+* ocean/liquid depth tinting
+* optional snow or frost response
+
+### Recommended Shader Features
+
+* normal map lighting
+* rim light or atmosphere edge glow
+* roughness-driven highlights
+* configurable sea level reference
+* configurable displacement strength
+* debug toggles
+
+### Optional Later Features
+
+* cloud layer
+* animated water
+* day/night effects
+* seasonal overlays
+* magical or symbolic overlays
+
+> **REVIEW:** “Magical or symbolic overlays” should be data-driven (e.g. from world model / authored layers), not hard-coded in the shader, to stay within Design Law and avoid AI/authorial drift in visuals.
+
+---
+
+## 9.1.11 Render Modes
+
+SurfaceView must support multiple modes rather than one hard-coded look.
+
+### Beauty Mode
+
+Intended for user-facing presentation.
+
+Features:
+
+* attractive surface coloring
+* water treatment
+* snow/frost treatment
+* lighting and atmosphere accenting
+* optional displacement
+
+### Analysis Mode
+
+Intended for semantic inspection.
+
+Possible overlays:
+
+* surface class IDs
+* temperature bands
+* moisture bands
+* river masks
+* height/elevation bands
+
+### Debug Mode
+
+Intended for technical verification.
+
+Possible outputs:
+
+* raw heightmap
+* raw masks
+* normal map
+* seam inspection mode
+* packed channel visualization
+
+### Material Mode
+
+Intended for shader/material inspection.
+
+Possible outputs:
+
+* roughness
+* emissive
+* snow mask
+* normal strength
+* displacement preview
+
+---
+
+## 9.1.12 Godot Implementation Strategy
+
+### Host Language
+
+C#
+
+### Engine
+
+Godot
+
+### Recommended High-Level Structure
+
+#### Core/Data Layer
+
+Pure C# classes for:
+
+* `SurfaceDataPackage`
+* descriptors and metadata
+* validation logic
+* texture preparation logic
+
+#### Godot Render Layer
+
+Godot-facing classes for:
+
+* `Image` creation
+* `ImageTexture` creation
+* material binding
+* mesh binding
+* editor/world preview node integration
+
+### Godot-Specific Responsibilities
+
+* construct `ImageTexture` objects from CPU-side arrays
+* bind texture uniforms to `ShaderMaterial`
+* manage mesh instance and preview scene setup
+* expose inspector-friendly settings for preview and debugging
+
+> **REVIEW:** This split matches AGENTS.md (core domain pure C#, no Node; Godot types only in Resources and editor/render layer). Confirm no Godot types leak into SurfaceDataPackage or validator.
+
+---
+
+## 9.1.13 Texture Build Policy
+
+### Prototype Mode
+
+Each layer is uploaded as its own texture.
+
+Advantages:
+
+* easiest to inspect
+* easiest to debug
+* easiest to iterate on
+
+Recommended prototype texture set:
+
+* `HeightTexture`
+* `SurfaceClassTexture`
+* `WaterMaskTexture`
+* `RiverMaskTexture`
+* `TemperatureTexture`
+* `MoistureTexture`
+* `NormalTexture`
+
+### Packed Mode
+
+Multiple scalar layers may be packed into RGBA channels.
+
+Example pack:
+
+* Texture A
+
+  * R = height
+  * G = temperature
+  * B = moisture
+  * A = water mask
+* Texture B
+
+  * R = river mask
+  * G = roughness
+  * B = emissive
+  * A = reserved
+
+### Version 1 Recommendation
+
+Use separate textures first.
+Only introduce packing after the visual pipeline is working.
+
+---
+
+## 9.1.14 Validation Rules
+
+The validator must check the data package before it reaches rendering.
+
+### Required Checks
+
+* all required layers are present
+* all required layers have matching dimensions
+* projection assumptions are declared
+* wrap assumptions are declared
+* sea level reference exists if liquid shading is enabled
+* categorical values stay within palette bounds
+* scalar ranges are sane or explicitly marked as unbounded
+* surface class representation type is declared
+
+### Recommended Warnings
+
+* river mask exists but water mask does not
+* normal map dimensions do not match heightmap dimensions
+* packed texture metadata is missing channel meaning
+* projection is equirectangular but mesh is not flagged as compatible
+
+---
+
+## 9.1.15 Risks and Known Challenges
+
+### 9.1.15.1 UV Seam
+
+The seam at ±180° longitude may become visible if:
+
+* wrap settings are wrong
+* texture sampling is inconsistent
+* seam vertices are not handled correctly
+
+### 9.1.15.2 Pole Distortion
+
+Equirectangular data compresses toward the poles.
+This affects:
+
+* texture readability
+* displacement appearance
+* feature density perception
+
+### 9.1.15.3 Filtering of Categorical Data
+
+If surface classes use IDs, linear filtering produces nonsense transitions.
+These textures must use nearest filtering or palette-lookup-safe techniques.
+
+### 9.1.15.4 Displacement and Normal Mismatch
+
+If the mesh is displaced but normals remain spherical, lighting may look false.
+Version 1 may tolerate approximation, but better normal handling should be planned.
+
+### 9.1.15.5 Overengineering the Shader
+
+The shader should not be turned into a generator, analyzer, or rule system.
+If that starts happening, the architecture is drifting in the wrong direction.
+
+> **REVIEW:** This restates the Design Law. Use it as a gate during implementation: any feature that pushes semantic or generative logic into the shader should be rejected or moved to CPU/generator.
+
+---
+
+## 9.1.16 Version 1 Feature Set
+
+### Required
+
+* equirectangular surface support
+* height-driven globe rendering
+* surface class coloring
+* water/liquid shading
+* river overlay
+* directional light response
+* basic displacement or pseudo-relief
+* debug 2D preview
+* debug render mode
+
+### Nice to Have
+
+* normal map generation
+* atmosphere rim glow
+* snow/frost response driven by temperature or elevation
+* roughness/specular controls
+* click-to-inspect surface metadata in preview
+
+### Explicitly Deferred
+
+* clouds
+* LOD
+* terrain streaming
+* local planetary traversal
+* sophisticated atmosphere simulation
+* dynamic weather systems
+
+---
+
+## 9.1.17 Acceptance Criteria
+
+SurfaceView version 1 is successful if it can:
+
+* accept a valid `SurfaceDataPackage`
+* validate it and report meaningful errors
+* generate Godot textures from the package
+* render the package on a 3D globe
+* clearly show land, liquid, surface classes, and rivers
+* support at least one beauty mode and one debug mode
+* avoid catastrophic seam failure under normal use
+* support mild relief displacement
+
+---
+
+## 9.1.18 Recommended Build Order
+
+### Phase 1: Data Contract and Preview
+
+* define `SurfaceDataPackage`
+* define metadata and layer descriptors
+* implement validator
+* implement 2D debug preview
+
+### Phase 2: Godot Texture Pipeline
+
+* convert layer arrays to `Image`
+* convert `Image` to `ImageTexture`
+* bind textures to a `ShaderMaterial`
+* apply material to a sphere mesh
+
+### Phase 3: First Beauty Pass
+
+* land/liquid shading
+* basic surface class coloring
+* river overlay
+* directional lighting
+* mild displacement
+
+### Phase 4: Debug and Analysis Modes
+
+* raw height mode
+* raw mask mode
+* temperature/moisture overlay modes
+* seam/debug visualization
+
+### Phase 5: Polish
+
+* normal maps
+* snow/frost logic
+* roughness/specular tuning
+* atmosphere edge effect
+
+---
+
+## 9.1.19 Suggested C# Class Breakdown
+
+### Data Contracts
+
+* `SurfaceDataPackage`
+* `SurfaceLayerDescriptor`
+* `SurfaceMetadata`
+* `SurfacePalette`
+* `RenderSettings`
+
+### Validation
+
+* `SurfaceValidator`
+* `SurfaceValidationResult`
+* `SurfaceValidationIssue`
+
+### Texture Preparation
+
+* `SurfaceTextureBuilder`
+* `SurfaceTextureSet`
+* `NormalMapBuilder`
+* `PackedTextureBuilder`
+
+### Godot Integration
+
+* `SurfaceMaterialBinder`
+* `SurfaceMeshProvider`
+* `SurfaceGlobePreviewNode`
+* `SurfaceDebugPreviewNode`
+
+### Optional Utilities
+
+* `SurfaceColorizer`
+* `SurfaceClassLookup`
+* `SurfaceRenderModeController`
+
+> **REVIEW:** Cross-check with Section 9.2 and AGENTS.md so these class names and layers align with existing FactStore, materialization, and Resource types. Add to Roadmap as an effort when you lock the spec.
+
+---
+
+## 9.1.20 Initial Open Questions
+
+These questions should be resolved during implementation:
+
+* Will version 1 use surface class IDs, prebaked color, or both?
+* Will displacement be true vertex displacement or pseudo-relief only?
+* Will normal maps be generated CPU-side in version 1?
+* How much editor interactivity is required at first pass?
+* Should temperature and moisture be treated as standard layers or optional overlays?
+
+> **REVIEW:** Answer these before or at the start of implementation and document decisions in this section or in AGENTS/Roadmap so they are not left to AI or future drift.
+
+---
+
+## 9.1.21 Summary
+
+SurfaceView is the MythicWorldGen surface rendering subsystem.
+It exists to make structured world data visible, readable, and attractive on a 3D world surface.
+
+Its success depends on:
+
+* a stable data contract
+* a clean CPU/GPU split
+* shader simplicity where possible
+* validation before rendering
+* good debug visibility during development
+
+The first implementation should optimize for clarity, correctness, and portability inside the project architecture, not visual overreach.
+
+---
+
+## 9.2 ASCOPE/PMESII foundation (v0.2)
+
+## 9.2.1 Overview
 
 MythicWorldGen is implemented as a **Godot editor tool with a pure-C# core**. The architecture separates concerns into five layers: a pure domain layer for generation logic, Godot Resources for authored model data, editor tooling for authoring workflows, generated world data as output Resources, and interop layers for external pack exchange.
 
@@ -578,9 +1368,9 @@ This structure supports the World Model design (Section 8) by making assumptions
 
 **Documentation roles**: This section (9) describes the conceptual architecture. The single source of truth for folder layout, asset paths, and target file names is [`Docs/ProjectStructure.md`](ProjectStructure.md). Keep Section 9 and ProjectStructure aligned when changing architecture or layout; avoid duplicating long lists in both places.
 
-## 9.2 Five-Layer Architecture
+## 9.2.2 Five-Layer Architecture
 
-### 9.2.1 Core Domain
+### 9.2.2.1 Core Domain
 
 Pure C# classes with no `Node` inheritance unless absolutely necessary. This layer contains:
 
@@ -595,7 +1385,7 @@ Pure C# classes with no `Node` inheritance unless absolutely necessary. This lay
 
 The domain layer is testable, deterministic, and Godot-light. It does not depend on Nodes, SceneTree, or file I/O.
 
-### 9.2.2 Model Resources
+### 9.2.2.2 Model Resources
 
 Godot `Resource` classes for authored model data. Resources serialize automatically, support recursive subresources, save as text-friendly `.tres` files, and are editable in the Inspector. C# Resource types can be exposed in the editor with `[GlobalClass]`.
 
@@ -609,7 +1399,7 @@ Key resource types:
 
 Resources are the primary authoring format for first-party content under `res://MythicGen/Data/Models/`.
 
-### 9.2.3 Editor Tooling
+### 9.2.2.3 Editor Tooling
 
 A Godot `EditorPlugin` under `addons/mythic_gen/` provides authoring workflows. The plugin adds:
 
@@ -619,19 +1409,19 @@ A Godot `EditorPlugin` under `addons/mythic_gen/` provides authoring workflows. 
 
 Editor tooling makes model authoring accessible without hand-editing configuration files. C# editor plugins must be built before enabling in the editor.
 
-### 9.2.4 Generated World Data
+### 9.2.2.4 Generated World Data
 
 Output resources representing generated facts, regions, notes, elements, and saved world snapshots. These resources store provenance (seed, generator version, schema version) and can be saved, loaded, and exported.
 
-### 9.2.5 Interop and Import/Export
+### 9.2.2.5 Interop and Import/Export
 
 Optional JSON or external pack support for user-created models, modding, and batch import/export. Uses `FileAccess` and `DirAccess` for `user://` data and user-managed packs. Lean on `ResourceLoader`/Resources for project-authored content under `res://`.
 
 User data lives under `user://mythic_gen/` (saves, imported_model_packs, exports, logs) and is distinct from `res://` project content.
 
-## 9.3 Architectural Stance
+## 9.2.3 Architectural Stance
 
-### 9.3.1 World State is Explicit
+### 9.2.3.1 World State is Explicit
 
 World state is managed through a **FactStore** as the shared truth substrate. Generators do not call each other directly; they read and write facts.
 
@@ -641,7 +1431,7 @@ World state is managed through a **FactStore** as the shared truth substrate. Ge
 
 This structure keeps flexibility while avoiding string typo bugs and making dependencies explicit.
 
-### 9.3.2 Generators are Steps
+### 9.2.3.2 Generators are Steps
 
 A generator step is a pure object with:
 
@@ -652,7 +1442,7 @@ A generator step is a pure object with:
 
 The pipeline computes execution order from dependencies, not hand-maintained phase lists.
 
-### 9.3.3 Content is Authored as Model Assets
+### 9.2.3.3 Content is Authored as Model Assets
 
 The authoring model is:
 
@@ -668,7 +1458,7 @@ This separation means:
 - Adding a new domain like divine legitimacy is schema + content authoring
 - Changing engine behavior is rare framework work
 
-### 9.3.4 Materialization is a Separate Pass
+### 9.2.3.4 Materialization is a Separate Pass
 
 Generation produces facts. Materialization turns facts into:
 
@@ -678,7 +1468,7 @@ Generation produces facts. Materialization turns facts into:
 
 This separation keeps generation logic clean and allows multiple materialization strategies for the same fact set.
 
-## 9.4 ASCOPE/PMESII Matrix
+## 9.2.4 ASCOPE/PMESII Matrix
 
 The **ASCOPE/PMESII matrix** is the operational model for organizing generated world elements:
 
@@ -692,7 +1482,7 @@ Each cell can contain `WorldElement` instances and `NoteEntry` instances. The ma
 - Coverage and gaps
 - Traces back to facts and materialization rules
 
-## 9.5 Runtime Flow
+## 9.2.5 Runtime Flow
 
 The generation flow is:
 
@@ -706,9 +1496,9 @@ The generation flow is:
 8. **GeneratedRegionResource** / **GeneratedWorldResource** created
 9. **Matrix view** + **export** available
 
-## 9.6 First Milestone
+## 9.2.6 First Milestone
 
-The first shipped milestone (**v0.1**) is the **SurfaceView vertical slice**: data contract (`SurfaceDataPackage`), validation, Godot texture pipeline, 3D globe and 2D debug preview, beauty and debug render modes. See Section 26 (SurfaceView Design Document). This proves the rendering pipeline and data handoff before expanding into generation.
+The first shipped milestone (**v0.1**) is the **SurfaceView vertical slice**: data contract (`SurfaceDataPackage`), validation, Godot texture pipeline, 3D globe and 2D debug preview, beauty and debug render modes. See 9.1 (SurfaceView) above. This proves the rendering pipeline and data handoff before expanding into generation.
 
 Subsequent milestones target:
 
@@ -718,9 +1508,9 @@ Subsequent milestones target:
 
 That broader scope proves the full architecture and provides the foundation for expansion.
 
-## 9.7 Design Constraints
+## 9.2.7 Design Constraints
 
-### 9.7.1 Do Not
+### 9.2.7.1 Do Not
 
 - Make generators as `Node` subclasses
 - Hardcode option pools in C#
@@ -728,7 +1518,7 @@ That broader scope proves the full architecture and provides the foundation for 
 - Support every possible fantasy ontology in v1
 - Expose full advanced model editing before a good default pack exists
 
-### 9.7.2 Do
+### 9.2.7.2 Do
 
 - Keep generation logic pure and testable
 - Author content as Resources for first-party packs
@@ -736,7 +1526,7 @@ That broader scope proves the full architecture and provides the foundation for 
 - Store provenance with all generated outputs
 - Make explanation hooks (traces, rule hits) visible in editor UI
 
-## 9.8 Next Concrete Step
+## 9.2.8 Next Concrete Step
 
 The next deliverable is a **first-pass C# class list** (approximately 12–15 core classes) defining:
 
@@ -747,17 +1537,17 @@ The next deliverable is a **first-pass C# class list** (approximately 12–15 co
 
 This class list will guide implementation of the fact-driven pipeline, matrix model, and Resource types.
 
-## 9.9 Relationship to Project Structure
+## 9.2.9 Relationship to Project Structure
 
 The detailed folder layout and target structure are documented in [`Docs/ProjectStructure.md`](ProjectStructure.md). This section provides the conceptual architecture; ProjectStructure provides the concrete file organization.
 
-## 9.10 Platform and Delivery Strategy
+## 9.2.10 Platform and Delivery Strategy
 
 **Current focus**: MythicWorldGen is built and shipped first as a **Godot editor tool and standalone app**. All implementation details in this document and in ProjectStructure describe the Godot-based delivery (Resources, `res://`/`user://`, addons, EditorPlugin).
 
 **Future: Unity plugin**. A Unity editor plugin is intended as a later delivery target. To keep that option viable:
 
-- **Core domain** (Section 9.2.1) must remain **engine-agnostic**: no Godot or Unity APIs, no `Node`/`MonoBehaviour`, no engine-specific file paths. The fact-driven pipeline, matrix model, rules, and materialization logic live in pure C# and can be reused by a Unity build.
+- **Core domain** (Section 9.2.2.1) must remain **engine-agnostic**: no Godot or Unity APIs, no `Node`/`MonoBehaviour`, no engine-specific file paths. The fact-driven pipeline, matrix model, rules, and materialization logic live in pure C# and can be reused by a Unity build.
 - **Model data** is currently authored as Godot Resources (`.tres`). A Unity build would use an equivalent authoring format (e.g. ScriptableObjects or JSON-backed assets) and the same neutral schemas; content packs can be shared via the existing JSON interop layer.
 - **Editor tooling** (docks, inspectors, importers) is engine-specific. The Godot plugin under `addons/mythic_gen/` is the first implementation; a Unity equivalent would implement the same workflows (model pack editor, rule trace, region generator, matrix viewer) using Unity’s editor APIs.
 
@@ -1170,789 +1960,6 @@ MythicWorldGen succeeds if users can generate settings where:
 
 ---
 
-# 26. SurfaceView Design Document
-
-## Status
-
-Draft 1
-
-## Working Name
-
-**SurfaceView**
-
-## Purpose
-
-SurfaceView is the MythicWorldGen subsystem responsible for turning generated or authored world-surface data into a readable, attractive, and debuggable visual presentation on a 3D surface.
-
-SurfaceView does **not** generate world meaning. It renders world meaning that has already been produced elsewhere.
-
-Its job is to:
-
-* accept structured world surface data
-* validate and prepare that data for rendering
-* generate or bind render textures
-* apply those textures to a 3D surface in Godot using C# and shaders
-* support both beauty rendering and debug/analysis rendering
-
-## Design Law
-
-> SurfaceView consumes world meaning as data. It does not invent world meaning inside the shader.
-
----
-
-## 26.1 Scope
-
-### In Scope
-
-SurfaceView will:
-
-* render a world surface onto a sphere or equivalent surface mesh
-* support texture-driven shading from generated data
-* support elevation-driven displacement or pseudo-relief
-* support visual treatment for land, water, rivers, climate, and surface classes
-* support multiple render modes for presentation and debugging
-* expose a stable data contract between world generation and rendering
-* be implemented in C# inside Godot from the beginning
-
-### Out of Scope
-
-SurfaceView will not:
-
-* perform world generation
-* perform continent detection or semantic analysis on the GPU
-* own biome generation logic
-* own hydrology simulation logic
-* be responsible for editor-side world authoring workflows beyond preview and inspection
-* solve local terrain streaming, planetary LOD, or first-person traversal in version 1
-
----
-
-## 26.2 Goals
-
-### Functional Goals
-
-* Render a generated or authored world onto a 3D globe
-* Support both runtime-generated textures and prebuilt textures
-* Support a consistent data handoff from world model to material/shader
-* Support debug inspection of raw layers and derived layers
-* Keep the rendering pipeline portable inside the MythicWorldGen architecture
-
-### Non-Functional Goals
-
-* Clean separation of CPU responsibilities and GPU responsibilities
-* Engine-friendly implementation in Godot C#
-* Easy to extend without breaking the data contract
-* Good enough visual quality for previews, showcases, and editor inspection
-* Stable enough to become a foundation subsystem rather than a one-off experiment
-
----
-
-## 26.3 Architectural Principle
-
-SurfaceView follows a strict CPU/GPU split.
-
-### CPU Responsibilities
-
-The CPU side must:
-
-* receive or construct surface data layers
-* validate dimensions, projection assumptions, and ranges
-* convert generator output into GPU-ready textures
-* optionally derive normal maps and packed textures
-* configure materials, textures, uniforms, and mesh bindings
-* expose debug metadata for editor inspection
-
-### GPU Responsibilities
-
-The shader side must:
-
-* sample provided textures
-* color and shade the surface
-* apply lighting, atmospheric edge effects, snow, rivers, and water response
-* optionally apply displacement or pseudo-relief
-
-### Explicit Non-Responsibility of the Shader
-
-The shader must not:
-
-* classify continents
-* detect landmasses
-* infer world rules
-* compute semantic world structure
-* replace the generator or analyzer
-
----
-
-## 26.4 High-Level System Overview
-
-```text
-World Model / Surface Generator / Authored Data
-                |
-                v
-        SurfaceDataPackage
-                |
-                v
-          SurfaceValidator
-                |
-                v
-      SurfaceTextureBuilder
-                |
-                v
-      SurfaceMaterialBinder
-                |
-                v
-       Godot Mesh + Shader
-                |
-                v
-     Beauty / Debug / Analysis View
-```
-
-> **REVIEW:** Confirm this pipeline aligns with the existing FactStore → materialization flow in Section 9 and that SurfaceDataPackage is the handoff from “world meaning” to “view” rather than duplicating core domain types.
-
----
-
-## 26.5 Core Data Contract
-
-The central contract for this subsystem is the `SurfaceDataPackage`.
-
-### Purpose
-
-`SurfaceDataPackage` is the render-facing representation of a world surface.
-It bundles raster layers, metadata, palette information, and render assumptions into one unit that can be validated and displayed.
-
-### Design Requirements
-
-* must be engine-agnostic in structure, even if currently implemented in Godot C#
-* must not depend on Godot node types for its internal meaning
-* must support optional layers
-* must support future extension without breaking old packages
-
-> **REVIEW:** Ensure SurfaceDataPackage lives in core/data (engine-agnostic) and that any Godot types (e.g. Image, ImageTexture) are only used in the Godot render layer, per AGENTS.md and Section 9.
-
----
-
-## 26.6 SurfaceDataPackage Specification
-
-### 26.6.1 Metadata
-
-The package must include metadata describing how the layers should be interpreted.
-
-#### Required Metadata Fields
-
-* `WorldId`
-* `Seed`
-* `Width`
-* `Height`
-* `ProjectionType`
-* `WrapX`
-* `WrapY`
-* `SurfaceType`
-* `SeaLevelReference`
-* `ElevationMode`
-* `RenderProfile`
-
-#### Recommended Metadata Fields
-
-* `DisplayName`
-* `Description`
-* `Version`
-* `GeneratedAt`
-* `UnitsMetadata`
-* `Notes`
-
-> **REVIEW:** Align WorldId, Seed, and provenance fields with existing FactStore / generation provenance and VERSION.md conventions so rendering can trace back to a specific run.
-
-### 26.6.2 ProjectionType
-
-Version 1 will support:
-
-* `Equirectangular`
-* `FlatPreview`
-
-Future extensions may include:
-
-* `CubeMap`
-* `CubeSphere`
-* `Icosahedral`
-
-### 26.6.3 SurfaceType
-
-SurfaceType is a high-level classification describing the general rendering assumptions of the world surface.
-
-Examples:
-
-* `Terrestrial`
-* `Oceanic`
-* `Desert`
-* `Glacial`
-* `Volcanic`
-* `Barren`
-* `Other`
-
-> **REVIEW:** SurfaceType is semantic/categorical. Confirm this list is sufficient for your worlds and that you are not relying on AI to define or extend it; add/remove based on human design decisions.
-
-### 26.6.4 ElevationMode
-
-* `Normalized`
-* `PhysicalUnits`
-
-### 26.6.5 RenderProfile
-
-* `Beauty`
-* `Analysis`
-* `Debug`
-* `Material`
-
----
-
-## 26.7 Raster Layer Specification
-
-SurfaceView consumes raster layers. These may be stored as arrays in memory, converted to Godot `Image` objects, and then uploaded to the GPU as textures.
-
-### 26.7.1 Required Layers
-
-#### Height Layer
-
-**Purpose:** terrain relief, ocean depth, snowline logic, displacement, normal generation
-
-* type: scalar
-* value range: normalized or physical units
-* required: yes
-
-#### Surface Class Layer
-
-**Purpose:** broad surface/material classification
-
-Two valid representations:
-
-* categorical IDs with palette lookup
-
-* prebaked color map
-
-* required: yes
-
-#### Liquid Mask
-
-**Purpose:** identifies oceans, seas, lakes, or other liquid coverage
-
-* type: binary or scalar mask
-* required: yes
-
-### 26.7.2 Recommended Layers
-
-#### River/Channel Mask
-
-**Purpose:** surface channels for rivers or equivalent visible flow features
-
-* type: binary or scalar mask
-* required: recommended
-
-#### Temperature Layer
-
-**Purpose:** snowline, climate tinting, analysis overlays
-
-* type: scalar
-* required: recommended
-
-#### Moisture or Precipitation Layer
-
-**Purpose:** biome blending, wetness, debug overlays
-
-* type: scalar
-* required: recommended
-
-#### Normal Layer
-
-**Purpose:** improved lighting on relief
-
-* type: vector encoded to RGB
-* required: optional but strongly recommended
-
-#### Roughness Layer
-
-**Purpose:** specular and material response
-
-* type: scalar
-* required: optional
-
-#### Emissive Layer
-
-**Purpose:** optional glowing regions such as lava, sacred sites, magical zones, or other special effects
-
-* type: scalar or color
-* required: optional
-
-> **REVIEW:** “Sacred sites, magical zones” are semantic; ensure these are driven by generator/authored data only and that the shader does not invent meaning (Design Law). Confirm emissive use fits project tone and licensing.
-
----
-
-## 26.8 Surface Class Representation
-
-SurfaceView must support two strategies.
-
-### Strategy A: Surface Class IDs
-
-Advantages:
-
-* compact
-* palette-swappable
-* better for debug and analysis
-* easier to retheme visually
-
-Requirements:
-
-* nearest filtering
-* palette lookup in shader or CPU-side mapping
-
-### Strategy B: Prebaked Surface Colors
-
-Advantages:
-
-* simpler first pass
-* easy to inspect visually
-* fewer shader-side palette rules
-
-Requirements:
-
-* less semantic flexibility
-* harder to retheme globally
-
-### Version 1 Recommendation
-
-Support both, but start with:
-
-* surface class IDs internally
-* optional CPU-generated preview color texture for convenience
-
-> **REVIEW:** This is one of the “Initial Open Questions” (Section 26.20). Decide for v1: IDs only, prebaked only, or both, and document the choice.
-
----
-
-## 26.9 Mesh Requirements
-
-### Version 1 Mesh Target
-
-Use a UV sphere or equivalent sphere mesh with valid equirectangular UVs.
-
-### Requirements
-
-* stable equirectangular UV mapping
-* known seam behavior
-* sufficient vertex density for mild displacement
-* predictable normal behavior
-
-### Known Limitations
-
-* polar distortion is inherent in equirectangular projection
-* visible seam risk exists at the dateline
-* high displacement exaggerates pole and seam artifacts
-
-### Version 1 Recommendation
-
-* use a UV sphere
-* keep displacement modest
-* accept projection limitations
-* focus on reliable preview rendering first
-
----
-
-## 26.10 Shader Responsibilities
-
-### Required Shader Features
-
-* heightmap sampling
-* land/liquid distinction
-* surface class coloring
-* directional lighting
-* river overlay
-* ocean/liquid depth tinting
-* optional snow or frost response
-
-### Recommended Shader Features
-
-* normal map lighting
-* rim light or atmosphere edge glow
-* roughness-driven highlights
-* configurable sea level reference
-* configurable displacement strength
-* debug toggles
-
-### Optional Later Features
-
-* cloud layer
-* animated water
-* day/night effects
-* seasonal overlays
-* magical or symbolic overlays
-
-> **REVIEW:** “Magical or symbolic overlays” should be data-driven (e.g. from world model / authored layers), not hard-coded in the shader, to stay within Design Law and avoid AI/authorial drift in visuals.
-
----
-
-## 26.11 Render Modes
-
-SurfaceView must support multiple modes rather than one hard-coded look.
-
-### Beauty Mode
-
-Intended for user-facing presentation.
-
-Features:
-
-* attractive surface coloring
-* water treatment
-* snow/frost treatment
-* lighting and atmosphere accenting
-* optional displacement
-
-### Analysis Mode
-
-Intended for semantic inspection.
-
-Possible overlays:
-
-* surface class IDs
-* temperature bands
-* moisture bands
-* river masks
-* height/elevation bands
-
-### Debug Mode
-
-Intended for technical verification.
-
-Possible outputs:
-
-* raw heightmap
-* raw masks
-* normal map
-* seam inspection mode
-* packed channel visualization
-
-### Material Mode
-
-Intended for shader/material inspection.
-
-Possible outputs:
-
-* roughness
-* emissive
-* snow mask
-* normal strength
-* displacement preview
-
----
-
-## 26.12 Godot Implementation Strategy
-
-### Host Language
-
-C#
-
-### Engine
-
-Godot
-
-### Recommended High-Level Structure
-
-#### Core/Data Layer
-
-Pure C# classes for:
-
-* `SurfaceDataPackage`
-* descriptors and metadata
-* validation logic
-* texture preparation logic
-
-#### Godot Render Layer
-
-Godot-facing classes for:
-
-* `Image` creation
-* `ImageTexture` creation
-* material binding
-* mesh binding
-* editor/world preview node integration
-
-### Godot-Specific Responsibilities
-
-* construct `ImageTexture` objects from CPU-side arrays
-* bind texture uniforms to `ShaderMaterial`
-* manage mesh instance and preview scene setup
-* expose inspector-friendly settings for preview and debugging
-
-> **REVIEW:** This split matches AGENTS.md (core domain pure C#, no Node; Godot types only in Resources and editor/render layer). Confirm no Godot types leak into SurfaceDataPackage or validator.
-
----
-
-## 26.13 Texture Build Policy
-
-### Prototype Mode
-
-Each layer is uploaded as its own texture.
-
-Advantages:
-
-* easiest to inspect
-* easiest to debug
-* easiest to iterate on
-
-Recommended prototype texture set:
-
-* `HeightTexture`
-* `SurfaceClassTexture`
-* `WaterMaskTexture`
-* `RiverMaskTexture`
-* `TemperatureTexture`
-* `MoistureTexture`
-* `NormalTexture`
-
-### Packed Mode
-
-Multiple scalar layers may be packed into RGBA channels.
-
-Example pack:
-
-* Texture A
-
-  * R = height
-  * G = temperature
-  * B = moisture
-  * A = water mask
-* Texture B
-
-  * R = river mask
-  * G = roughness
-  * B = emissive
-  * A = reserved
-
-### Version 1 Recommendation
-
-Use separate textures first.
-Only introduce packing after the visual pipeline is working.
-
----
-
-## 26.14 Validation Rules
-
-The validator must check the data package before it reaches rendering.
-
-### Required Checks
-
-* all required layers are present
-* all required layers have matching dimensions
-* projection assumptions are declared
-* wrap assumptions are declared
-* sea level reference exists if liquid shading is enabled
-* categorical values stay within palette bounds
-* scalar ranges are sane or explicitly marked as unbounded
-* surface class representation type is declared
-
-### Recommended Warnings
-
-* river mask exists but water mask does not
-* normal map dimensions do not match heightmap dimensions
-* packed texture metadata is missing channel meaning
-* projection is equirectangular but mesh is not flagged as compatible
-
----
-
-## 26.15 Risks and Known Challenges
-
-### 26.15.1 UV Seam
-
-The seam at ±180° longitude may become visible if:
-
-* wrap settings are wrong
-* texture sampling is inconsistent
-* seam vertices are not handled correctly
-
-### 26.15.2 Pole Distortion
-
-Equirectangular data compresses toward the poles.
-This affects:
-
-* texture readability
-* displacement appearance
-* feature density perception
-
-### 26.15.3 Filtering of Categorical Data
-
-If surface classes use IDs, linear filtering produces nonsense transitions.
-These textures must use nearest filtering or palette-lookup-safe techniques.
-
-### 26.15.4 Displacement and Normal Mismatch
-
-If the mesh is displaced but normals remain spherical, lighting may look false.
-Version 1 may tolerate approximation, but better normal handling should be planned.
-
-### 26.15.5 Overengineering the Shader
-
-The shader should not be turned into a generator, analyzer, or rule system.
-If that starts happening, the architecture is drifting in the wrong direction.
-
-> **REVIEW:** This restates the Design Law. Use it as a gate during implementation: any feature that pushes semantic or generative logic into the shader should be rejected or moved to CPU/generator.
-
----
-
-## 26.16 Version 1 Feature Set
-
-### Required
-
-* equirectangular surface support
-* height-driven globe rendering
-* surface class coloring
-* water/liquid shading
-* river overlay
-* directional light response
-* basic displacement or pseudo-relief
-* debug 2D preview
-* debug render mode
-
-### Nice to Have
-
-* normal map generation
-* atmosphere rim glow
-* snow/frost response driven by temperature or elevation
-* roughness/specular controls
-* click-to-inspect surface metadata in preview
-
-### Explicitly Deferred
-
-* clouds
-* LOD
-* terrain streaming
-* local planetary traversal
-* sophisticated atmosphere simulation
-* dynamic weather systems
-
----
-
-## 26.17 Acceptance Criteria
-
-SurfaceView version 1 is successful if it can:
-
-* accept a valid `SurfaceDataPackage`
-* validate it and report meaningful errors
-* generate Godot textures from the package
-* render the package on a 3D globe
-* clearly show land, liquid, surface classes, and rivers
-* support at least one beauty mode and one debug mode
-* avoid catastrophic seam failure under normal use
-* support mild relief displacement
-
----
-
-## 26.18 Recommended Build Order
-
-### Phase 1: Data Contract and Preview
-
-* define `SurfaceDataPackage`
-* define metadata and layer descriptors
-* implement validator
-* implement 2D debug preview
-
-### Phase 2: Godot Texture Pipeline
-
-* convert layer arrays to `Image`
-* convert `Image` to `ImageTexture`
-* bind textures to a `ShaderMaterial`
-* apply material to a sphere mesh
-
-### Phase 3: First Beauty Pass
-
-* land/liquid shading
-* basic surface class coloring
-* river overlay
-* directional lighting
-* mild displacement
-
-### Phase 4: Debug and Analysis Modes
-
-* raw height mode
-* raw mask mode
-* temperature/moisture overlay modes
-* seam/debug visualization
-
-### Phase 5: Polish
-
-* normal maps
-* snow/frost logic
-* roughness/specular tuning
-* atmosphere edge effect
-
----
-
-## 26.19 Suggested C# Class Breakdown
-
-### Data Contracts
-
-* `SurfaceDataPackage`
-* `SurfaceLayerDescriptor`
-* `SurfaceMetadata`
-* `SurfacePalette`
-* `RenderSettings`
-
-### Validation
-
-* `SurfaceValidator`
-* `SurfaceValidationResult`
-* `SurfaceValidationIssue`
-
-### Texture Preparation
-
-* `SurfaceTextureBuilder`
-* `SurfaceTextureSet`
-* `NormalMapBuilder`
-* `PackedTextureBuilder`
-
-### Godot Integration
-
-* `SurfaceMaterialBinder`
-* `SurfaceMeshProvider`
-* `SurfaceGlobePreviewNode`
-* `SurfaceDebugPreviewNode`
-
-### Optional Utilities
-
-* `SurfaceColorizer`
-* `SurfaceClassLookup`
-* `SurfaceRenderModeController`
-
-> **REVIEW:** Cross-check with Section 9 and AGENTS.md so these class names and layers align with existing FactStore, materialization, and Resource types. Add to Roadmap as an effort when you lock the spec.
-
----
-
-## 26.20 Initial Open Questions
-
-These questions should be resolved during implementation:
-
-* Will version 1 use surface class IDs, prebaked color, or both?
-* Will displacement be true vertex displacement or pseudo-relief only?
-* Will normal maps be generated CPU-side in version 1?
-* How much editor interactivity is required at first pass?
-* Should temperature and moisture be treated as standard layers or optional overlays?
-
-> **REVIEW:** Answer these before or at the start of implementation and document decisions in this section or in AGENTS/Roadmap so they are not left to AI or future drift.
-
----
-
-## 26.21 Summary
-
-SurfaceView is the MythicWorldGen surface rendering subsystem.
-It exists to make structured world data visible, readable, and attractive on a 3D world surface.
-
-Its success depends on:
-
-* a stable data contract
-* a clean CPU/GPU split
-* shader simplicity where possible
-* validation before rendering
-* good debug visibility during development
-
-The first implementation should optimize for clarity, correctness, and portability inside the project architecture, not visual overreach.
-
----
 
 # Annex A. Differentiation from StarGen
 
