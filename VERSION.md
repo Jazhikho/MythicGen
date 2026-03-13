@@ -2,12 +2,31 @@
 
 ## Current
 
-- Version: `0.0.5`
-- Date: `2026-03-12`
+- Version: `0.0.7`
+- Date: `2026-03-13`
 - Type: `docs`
-- Summary: Record the repository bootstrap and cosmology alpha work in the AI assistance log, including GPT-5.4 brainstorming credit.
+- Summary: Document consolidation—Workflow merged into AGENTS; Design Doc StarGen → Annex A; Roadmap/ProjectStructure/release drafts updated; rejected and redundant docs removed.
 
 ## History
+
+### 0.0.7
+
+- Merged `Docs/Workflow.md` into `AGENTS.md`; deleted `Docs/Workflow.md`. AGENTS.md is the single source for how AI and contributors operate in the repo (workflow, build/test, AI provenance logging, doc ownership, release review).
+- Removed Five Layers and Spine from AGENTS.md (v0.2 architecture; detailed in Design Document Section 9). Added AI use and provenance-logging discipline to AGENTS (workflow-focused summary of AI-Use-Statement).
+- Design Document: removed StarGen from opening and Section 6; added Annex A (Differentiation from StarGen). Section 6 now points to Annex A.
+- Roadmap: Research as unnumbered repo-wide effort; numbered efforts 1–9 reordered (Bootstrap, World foundations, SurfaceView, ASCOPE/PMESII-PT, Cosmology TBA, Species, History, Translation, Editor); removed redundancies.
+- ProjectStructure: rewritten to reflect **current** layout (reference); target layout summarized with pointer to Design Doc.
+- Release: merged GitHub, Itch, RunInstructions into single `Docs/Releases/v0.1.0.0/ReleaseNotes.draft.md` (GitHub, Itch, Patreon, run instructions); deleted separate draft files.
+- Rejected/removed: ExportFormats.md, ArchetypeInfluences.md, Provenance.md (rejected; not needed now). ToReview.md (wrong format; to be reintroduced with research). Content/README.md, Schemas/README.md, Compatibility/README.md, Concepts/README.md (redundant with ProjectStructure, roadmap).
+- Updated ReleaseScope (deferred Cosmology note), SourceReviewProcedure (ToReview reference), README (Workflow ref removed, StarGen ref removed), AI-Assistance-Log (Workflow refs, new log entry). AI-Use-Statement and VERSION accepted by user; CosmologyDossier review deferred.
+
+### 0.0.6
+
+- Re scoped v0.1.0.0 to **SurfaceView** as the first vertical slice (data contract, validation, texture pipeline, globe + debug preview, beauty/debug modes). Cosmology Dossier Alpha deferred to a release TBA.
+- Set **v0.2** focus to **ASCOPE/PMESII-PT** model infrastructure (matrix types, fact-driven pipeline, materialization).
+- Updated `Docs/Releases/v0.1.0.0/ReleaseScope.md`, release drafts for SurfaceView.
+- Updated `Docs/Roadmap.md` with version focus table (v0.1 SurfaceView, v0.2 ASCOPE/PMESII-PT, Cosmology TBA) and efforts.
+- Updated Design Document Section 9.6 (First Milestone) to align with SurfaceView for v0.1 and subsequent milestones.
 
 ### 0.0.5
 

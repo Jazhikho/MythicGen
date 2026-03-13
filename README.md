@@ -1,19 +1,6 @@
 # MythicWorldGen
 
-MythicWorldGen is a procedural fantasy worldbuilding platform built with Godot 4.6.1 and a C#-first codebase. It is structured after StarGen's repo discipline while targeting mythic cosmology, anthropological realism, interspecies dynamics, and licensing-aware export boundaries.
-
-## Status
-
-The Cosmology Dossier Alpha slice is in place. The repository currently provides:
-
-- A Godot 4.6.1 + C# cosmology dossier workflow
-- Deterministic dossier generation for three curated archetypes
-- Neutral JSON and writer-facing Markdown export
-- Bundled sample dossiers and golden-master tests
-- Release docs, schema notes, and packaging scaffolding
-- A structured research map for scholarship and fantasy craft inputs
-
-This is still pre-release work. The app version has not yet been bumped to `v0.1.0.0`.
+MythicWorldGen is a procedural fantasy worldbuilding platform built with Godot 4.6.1 and a C#-first codebase. It targets mythic cosmology, anthropological realism, interspecies dynamics, and licensing-aware export boundaries. The current delivery is a **Godot editor tool and standalone app**; the core generation logic is kept engine-agnostic with a view to a **future Unity plugin**.
 
 ## Runtime
 
@@ -60,4 +47,4 @@ godot-mono.exe --path . --headless --script res://Tests/RunTestsHeadless.gd
 - Neutral schemas, first-party content, and compatibility packs are intentionally separated so they can evolve under distinct licenses and attribution rules.
 - Generated outputs should carry provenance and attribution metadata once export flows exist.
 
-See [AGENTS.md](AGENTS.md), [Docs/Workflow.md](Docs/Workflow.md), and [Docs/Roadmap.md](Docs/Roadmap.md).
+See [AGENTS.md](AGENTS.md) and [Docs/Roadmap.md](Docs/Roadmap.md).

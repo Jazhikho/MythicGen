@@ -6,7 +6,7 @@ Keep the research base legible, attributable, and useful for generation design.
 
 ## Process
 
-1. Add candidate sources to `ToReview.md`.
+1. Add candidate sources to the review queue (review-queue format to be reintroduced with research workflow).
 2. Review for methodological value, scope, and likely reuse.
 3. Record accepted sources in `AnnotatedBibliography.md`.
 4. If a full-text copy is stored locally, place it in `Texts/` with a descriptive filename.
