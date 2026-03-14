@@ -43,26 +43,26 @@ public partial class SurfacePreview : Control
     public override void _Ready()
     {
         _globe = GetNodeOrNull<SurfaceGlobePreviewNode>("Main/GlobePanel/Globe");
-        _debugPreview = GetNodeOrNull<SurfaceDebugPreviewNode>("Main/DebugPanel/Margin/RightVBox/DebugPreview");
-        _modePicker = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightVBox/ModePicker");
-        _seedSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/SeedRow/SeedSpinBox");
-        _resolutionOption = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/ResolutionRow/ResolutionOption");
-        _landFractionSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/LandFractionRow/LandFractionSpinBox");
-        _radiusSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/RadiusRow/RadiusSpinBox");
-        _axialTiltSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/AxialTiltRow/AxialTiltSpinBox");
-        _maxElevSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/MaxElevRow/MaxElevSpinBox");
-        _maxDepthSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/MaxDepthRow/MaxDepthSpinBox");
-        _targetContSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/TargetContRow/TargetContSpinBox");
-        _mountainPctSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/MountainPctRow/MountainPctSpinBox");
-        _roughnessSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/RoughnessRow/RoughnessSpinBox");
-        _polarIceCheck = GetNodeOrNull<CheckBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/PolarIceRow/PolarIceCheck");
-        _avgTempSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/AvgTempRow/AvgTempSpinBox");
-        _ariditySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/AridityRow/AriditySpinBox");
-        _riverDensitySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/RiverDensityRow/RiverDensitySpinBox");
-        _generateButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/GenerateButton");
-        _expandMapButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightVBox/ParamsScroll/VBox/ExpandMapButton");
-        _summaryText = GetNodeOrNull<Label>("Main/DebugPanel/Margin/RightVBox/SummaryScroll/SummaryText");
-        Button? backButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightVBox/BackButton");
+        _debugPreview = GetNodeOrNull<SurfaceDebugPreviewNode>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/DebugPreview");
+        _modePicker = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ModePicker");
+        _seedSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/SeedRow/SeedSpinBox");
+        _resolutionOption = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ResolutionRow/ResolutionOption");
+        _landFractionSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/LandFractionRow/LandFractionSpinBox");
+        _radiusSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RadiusRow/RadiusSpinBox");
+        _axialTiltSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AxialTiltRow/AxialTiltSpinBox");
+        _maxElevSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxElevRow/MaxElevSpinBox");
+        _maxDepthSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxDepthRow/MaxDepthSpinBox");
+        _targetContSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/TargetContRow/TargetContSpinBox");
+        _mountainPctSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MountainPctRow/MountainPctSpinBox");
+        _roughnessSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RoughnessRow/RoughnessSpinBox");
+        _polarIceCheck = GetNodeOrNull<CheckBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/PolarIceRow/PolarIceCheck");
+        _avgTempSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AvgTempRow/AvgTempSpinBox");
+        _ariditySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AridityRow/AriditySpinBox");
+        _riverDensitySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RiverDensityRow/RiverDensitySpinBox");
+        _generateButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/GenerateButton");
+        _expandMapButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ExpandMapButton");
+        _summaryText = GetNodeOrNull<Label>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/SummaryScroll/SummaryText");
+        Button? backButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/BackButton");
 
         if (_resolutionOption != null)
         {

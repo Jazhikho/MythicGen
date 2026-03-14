@@ -2,12 +2,17 @@
 
 ## Current
 
-- Version: `0.0.1.11`
+- Version: `0.0.1.12`
 - Date: `2026-03-14`
 - Type: `bugfix`
-- Summary: SurfacePreview layout fix: single RightVBox + Margin; right panel 320px min; controls clickable.
+- Summary: Globe pole pinch and seam fix; right panel scroll so UI stays on screen; commit remaining uncommitted files.
 
 ## History
+
+### 0.0.1.12
+
+- SurfaceBeauty.gdshader: Equirectangular UV with fract(UV.x) to remove vertical seam; repeat_enable on samplers; pole blend (top/bottom 6%) toward uniform pole color to reduce pinching.
+- SurfacePreview: Right panel content wrapped in RightPanelScroll (ScrollContainer) so parameters, summary, and controls scroll when window is short; node paths updated in scene and C#.
 
 ### 0.0.1.11
 
