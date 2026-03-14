@@ -2,12 +2,32 @@
 
 ## Current
 
-- Version: `0.0.1.7`
+- Version: `0.0.1.11`
 - Date: `2026-03-14`
-- Type: `feature`
-- Summary: Acceptance criteria in ReleaseScope; Credits button and dialog (Cursor, Codex, icon); composited Map texture as 2D debug default.
+- Type: `bugfix`
+- Summary: SurfacePreview layout fix: single RightVBox + Margin; right panel 320px min; controls clickable.
 
 ## History
+
+### 0.0.1.11
+
+- SurfacePreview: Right panel restructured under single root (MarginContainer + RightVBox). ParamsScroll, Summary, Mode, DebugPreview, Back are siblings in RightVBox so layout and hit-testing are correct. Right panel custom_minimum_size 320px. All node paths updated in scene and C#.
+
+### 0.0.1.10
+
+- SurfaceGlobePreview: GlobePivot node for rotation; mouse drag rotates globe (Y/X). GetMapTexture() for expand view.
+- SurfacePreview: "Expand map" button opens a 900×500 window with the composited map; split_offset 720 so globe gets more space; parameters in ScrollContainer with full WorldSpec: radius km, axial tilt, max elev/depth, target continents (0=auto), mountain %, terrain roughness, polar ice (check), avg temp °C, aridity, river density. BuildSpecFromUi reads all and passes to pipeline.
+
+### 0.0.1.9
+
+- SurfaceGlobePreview: camera transform set to identity at (0,0,4) so the sphere is centered in view.
+- SurfacePreview: World Summary expanded to match Python prototype—seed, radius, circumference, surface area, grid W×H and cell size, land/water % with target, avg land temp with target, avg land precip (rel), highest point and deepest ocean, and biome breakdown (land) with names and percentages.
+
+### 0.0.1.8
+
+- SurfacePreview: World Summary panel shows continent count, major/minor islands, oceans, seas, lakes, mountain ranges, major rivers, land %, and average land temperature after Generate.
+- SurfaceMaterialBinder: displacement_strength set to 0 so the globe renders as a smooth sphere (no height distortion).
+- SurfaceGlobePreview: camera distance 2.5 → 4.0 so the full sphere is visible.
 
 ### 0.0.1.7
 
