@@ -68,7 +68,7 @@ public static class PipelineRegistration
 
         pipeline.Register(new PipelineStage(
             "precipitation",
-            new List<string> { "latitude", "elevation_m", "land_mask", "ocean_dist" },
+            new List<string> { "latitude", "elevation_m", "land_mask", "ocean_dist", "temperature", "wind_u", "wind_v" },
             new List<string> { "precipitation", "moisture" },
             PrecipitationStage.Run));
 

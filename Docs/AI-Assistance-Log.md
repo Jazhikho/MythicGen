@@ -4,6 +4,17 @@ This log records significant AI-assisted artifacts for MythicWorldGen.
 
 ## 2026-03-14
 
+- Tool or model used: OpenAI Codex, GPT-5-based coding agent
+- Task purpose: Repair the v0.1 SurfaceView implementation so the workflow, 2D atlas output, and generated surface data align more closely with the Python reference examples provided by the user
+- Input materials used: User request; screenshot references; `C:/Python/test.py`; `C:/Python/world_gazetteer.txt`; `src/app/surface_preview/SurfacePreview.*`; `src/app/surface/*`; `src/domain/surface/*`; `Docs/Roadmap.md`; `AGENTS.md`
+- What AI produced: `SurfaceAtlasPreviewNode` and `SurfaceAtlasPreview.tscn`; a redesigned `SurfacePreview` screen with globe + atlas tabs, render mode selector, and auto-generation on load; improved terrain compositing in `SurfaceTextureBuilder`; richer surface pipeline behavior across temperature, precipitation, hydrology, biomes, and analysis; `SurfaceBiomeCatalog`; detected-region summaries for overlays; updated integration tests; `VERSION.md` entry
+- What the user accepted: Pending user review
+- What the user rejected: N/A
+- What the user changed: N/A
+- Validation method used: `dotnet build MythicWorldGen.sln`; `godot-mono.exe --path . --headless --script res://Tests/RunTestsHeadless.gd` (33 passed)
+- Final approver: Pending
+- Credit: Codex for implementation and test updates
+
 - Tool or model used: Cursor (Composer)
 - Task purpose: Implement v0.1 SurfaceView vertical slice per Design Document Section 9.1 and execution plan: data contract, validator, texture pipeline, globe, beauty/debug/analysis modes, live preview
 - Input materials used: User request; `Docs/DesignDocument.md` Section 9.1; `Docs/Releases/v0.1.0.0/ReleaseScope.md`; `Docs/Roadmap.md`; `Docs/ProjectStructure.md`; execution plan (v0.1 SurfaceView); existing `src/` and `Tests/` structure

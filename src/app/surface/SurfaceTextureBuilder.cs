@@ -90,13 +90,17 @@ public static class SurfaceTextureBuilder
         byte[] surfaceClassLayer = package.SurfaceClassLayer!;
         float[] liquidLayer = package.LiquidMaskLayer!;
         float[]? riverLayer = package.RiverMaskLayer;
+        float[]? tempLayer = package.TemperatureLayer;
         float seaLevel = package.Metadata.SeaLevelReference;
 
         for (int i = 0; i < count; i += 1)
         {
+            int x = i % width;
+            int y = i / width;
             byte surfaceId = surfaceClassLayer[i];
             float liquid = liquidLayer[i];
             float river = riverLayer != null && i < riverLayer.Length ? riverLayer[i] : 0f;
+            float temp = tempLayer != null && i < tempLayer.Length ? tempLayer[i] : 0.5f;
 
             float r;
             float g;
@@ -115,30 +119,37 @@ public static class SurfaceTextureBuilder
             float landR = r;
             float landG = g;
             float landB = b;
-            float waterR = 0.1f;
-            float waterG = 0.25f;
-            float waterB = 0.5f;
             float riverR = 0.2f;
             float riverG = 0.4f;
             float riverB = 0.6f;
+            float shade = ComputeHillshade(heightLayer, width, height, x, y);
 
             if (liquid > 0.5f)
             {
-                float depth = (seaLevel - heightLayer[i]) * 2f;
-                if (depth > 1f)
-                {
-                    depth = 1f;
-                }
-
-                r = waterR * (1f - depth * 0.5f) + 0.05f * depth;
-                g = waterG * (1f - depth * 0.5f) + 0.15f * depth;
-                b = waterB * (1f - depth * 0.3f) + 0.35f * depth;
+                float depth = Math.Clamp((seaLevel - heightLayer[i]) / Math.Max(seaLevel, 0.001f), 0f, 1f);
+                r = Lerp(0.19f, 0.03f, depth);
+                g = Lerp(0.53f, 0.13f, depth);
+                b = Lerp(0.78f, 0.32f, depth);
+                float waterShade = 0.82f + (depth * 0.12f);
+                r *= waterShade;
+                g *= waterShade;
+                b *= waterShade;
             }
             else
             {
-                r = landR;
-                g = landG;
-                b = landB;
+                float elev = Math.Clamp((heightLayer[i] - seaLevel) / Math.Max(1f - seaLevel, 0.001f), 0f, 1f);
+                float highlandBlend = Math.Clamp((elev - 0.35f) / 0.45f, 0f, 1f);
+                float snowBlend = Math.Clamp(((elev - 0.55f) * 1.2f) + ((0.45f - temp) * 0.9f), 0f, 1f);
+                r = Lerp(landR, 0.68f, highlandBlend * 0.45f);
+                g = Lerp(landG, 0.62f, highlandBlend * 0.45f);
+                b = Lerp(landB, 0.55f, highlandBlend * 0.35f);
+                r = Lerp(r, 0.95f, snowBlend);
+                g = Lerp(g, 0.96f, snowBlend);
+                b = Lerp(b, 0.99f, snowBlend);
+                float coastBlend = 1f - Math.Clamp(elev / 0.08f, 0f, 1f);
+                r = Lerp(r, 0.86f, coastBlend * 0.15f);
+                g = Lerp(g, 0.84f, coastBlend * 0.15f);
+                b = Lerp(b, 0.68f, coastBlend * 0.12f);
                 if (river > 0.2f)
                 {
                     float t = Math.Clamp((river - 0.2f) / 0.8f, 0f, 1f) * 0.8f;
@@ -146,6 +157,10 @@ public static class SurfaceTextureBuilder
                     g = g * (1f - t) + riverG * t;
                     b = b * (1f - t) + riverB * t;
                 }
+
+                r *= shade;
+                g *= shade;
+                b *= shade;
             }
 
             int j = i * 3;
@@ -189,49 +204,17 @@ public static class SurfaceTextureBuilder
 
     private static void GetDefaultPaletteColor(int id, out float r, out float g, out float b)
     {
-        switch (id % 8)
+        if (SurfaceBiomeCatalog.TryGetColor((byte)id, out RgbColor biomeColor))
         {
-            case 0:
-                r = 0.1f;
-                g = 0.2f;
-                b = 0.5f;
-                break;
-            case 1:
-                r = 0.2f;
-                g = 0.4f;
-                b = 0.7f;
-                break;
-            case 2:
-                r = 0.2f;
-                g = 0.5f;
-                b = 0.2f;
-                break;
-            case 3:
-                r = 0.1f;
-                g = 0.35f;
-                b = 0.15f;
-                break;
-            case 4:
-                r = 0.76f;
-                g = 0.6f;
-                b = 0.3f;
-                break;
-            case 5:
-                r = 0.95f;
-                g = 0.95f;
-                b = 1.0f;
-                break;
-            case 6:
-                r = 0.4f;
-                g = 0.4f;
-                b = 0.45f;
-                break;
-            default:
-                r = 0.5f;
-                g = 0.5f;
-                b = 0.5f;
-                break;
+            r = biomeColor.R;
+            g = biomeColor.G;
+            b = biomeColor.B;
+            return;
         }
+
+        r = 0.5f;
+        g = 0.5f;
+        b = 0.5f;
     }
 
     private static ImageTexture CreateFloatLayerTexture(float[] data, int width, int height, int count)
@@ -256,5 +239,32 @@ public static class SurfaceTextureBuilder
     private static Image CreateImageFromBytes(int width, int height, byte[] data)
     {
         return Image.CreateFromData(width, height, false, Image.Format.R8, data);
+    }
+
+    private static float ComputeHillshade(float[] heightLayer, int width, int height, int x, int y)
+    {
+        int xLeft = (x - 1 + width) % width;
+        int xRight = (x + 1) % width;
+        int yUp = Math.Max(0, y - 1);
+        int yDown = Math.Min(height - 1, y + 1);
+        float dx = heightLayer[(y * width) + xRight] - heightLayer[(y * width) + xLeft];
+        float dy = heightLayer[(yDown * width) + x] - heightLayer[(yUp * width) + x];
+        float nx = -dx * 14f;
+        float ny = -dy * 14f;
+        float nz = 1f;
+        float invLength = 1f / MathF.Sqrt((nx * nx) + (ny * ny) + (nz * nz));
+        nx *= invLength;
+        ny *= invLength;
+        nz *= invLength;
+        const float lightX = -0.45f;
+        const float lightY = -0.35f;
+        const float lightZ = 0.82f;
+        float diffuse = Math.Max(0f, (nx * lightX) + (ny * lightY) + (nz * lightZ));
+        return 0.72f + (diffuse * 0.38f);
+    }
+
+    private static float Lerp(float start, float end, float t)
+    {
+        return start + ((end - start) * Math.Clamp(t, 0f, 1f));
     }
 }

@@ -1,18 +1,44 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/app/surface_preview/SurfacePreview.cs" id="1"]
 [ext_resource type="PackedScene" path="res://src/app/surface/SurfaceGlobePreview.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://src/app/surface/SurfaceDebugPreview.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/app/surface/SurfaceAtlasPreview.tscn" id="3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.22, 0.22, 0.24, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.09, 0.12, 0.17, 1)
 border_width_left = 1
 border_width_top = 1
-border_width_right = 0
-border_width_bottom = 0
-border_color = Color(0.35, 0.35, 0.38, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.29, 0.37, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_content"]
+bg_color = Color(0.06, 0.09, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16, 0.23, 0.29, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar"]
+bg_color = Color(0.11, 0.12, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.23, 0.23, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
 
 [node name="SurfacePreview" type="Control"]
 layout_mode = 3
@@ -23,95 +49,183 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Main" type="HSplitContainer" parent="."]
+[node name="Root" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderPanel" type="PanelContainer" parent="Root"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="Margin" type="MarginContainer" parent="Root/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="HeaderVBox" type="VBoxContainer" parent="Root/HeaderPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Root/HeaderPanel/Margin/HeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Surface Atlas"
+
+[node name="Subtitle" type="Label" parent="Root/HeaderPanel/Margin/HeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Generate a deterministic world surface, inspect the globe, and review atlas layers that track the Python prototype more closely."
+autowrap_mode = 2
+
+[node name="Main" type="HSplitContainer" parent="Root"]
+layout_mode = 2
+size_flags_vertical = 3
+split_offset = 900
+
+[node name="ContentPanel" type="PanelContainer" parent="Root/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_content")
+
+[node name="Margin" type="MarginContainer" parent="Root/Main/ContentPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="ContentVBox" type="VBoxContainer" parent="Root/Main/ContentPanel/Margin"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Toolbar" type="HBoxContainer" parent="Root/Main/ContentPanel/Margin/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PreviewLabel" type="Label" parent="Root/Main/ContentPanel/Margin/ContentVBox/Toolbar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Preview"
+
+[node name="Spacer" type="Control" parent="Root/Main/ContentPanel/Margin/ContentVBox/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RenderModeLabel" type="Label" parent="Root/Main/ContentPanel/Margin/ContentVBox/Toolbar"]
+layout_mode = 2
+text = "Globe mode"
+
+[node name="RenderModeOption" type="OptionButton" parent="Root/Main/ContentPanel/Margin/ContentVBox/Toolbar"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+
+[node name="ExpandMapButton" type="Button" parent="Root/Main/ContentPanel/Margin/ContentVBox/Toolbar"]
+layout_mode = 2
+text = "Open Terrain"
+
+[node name="PreviewTabs" type="TabContainer" parent="Root/Main/ContentPanel/Margin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GlobeTab" type="Control" parent="Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs"]
+layout_mode = 2
+
+[node name="Globe" parent="Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs/GlobeTab" instance=ExtResource("2")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-split_offset = 720
 
-[node name="GlobePanel" type="PanelContainer" parent="Main"]
+[node name="AtlasTab" type="Control" parent="Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs"]
 layout_mode = 2
-size_flags_horizontal = 3
 
-[node name="Globe" parent="Main/GlobePanel" instance=ExtResource("2")]
+[node name="Atlas" parent="Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs/AtlasTab" instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sidebar" type="PanelContainer" parent="Root/Main"]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar")
 
-[node name="DebugPanel" type="PanelContainer" parent="Main"]
-custom_minimum_size = Vector2(320, 0)
+[node name="Margin" type="MarginContainer" parent="Root/Main/Sidebar"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
 
-[node name="Margin" type="MarginContainer" parent="Main/DebugPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="RightPanelScroll" type="ScrollContainer" parent="Main/DebugPanel/Margin"]
+[node name="SidebarScroll" type="ScrollContainer" parent="Root/Main/Sidebar/Margin"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RightVBox" type="VBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll"]
+[node name="SidebarVBox" type="VBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="ParamsScroll" type="ScrollContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
-custom_minimum_size = Vector2(0, 380)
+[node name="ParamsLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
-size_flags_vertical = 0
-
-[node name="VBox" type="VBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="ParamsLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
-layout_mode = 2
+theme_override_font_sizes/font_size = 16
 text = "Parameters"
 
-[node name="SeedRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="SeedRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="SeedLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/SeedRow"]
+[node name="SeedLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/SeedRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Seed"
 
-[node name="SeedSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/SeedRow"]
+[node name="SeedSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/SeedRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = -999999.0
 max_value = 999999.0
 value = 42.0
 
-[node name="ResolutionRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="ResolutionRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="ResolutionLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ResolutionRow"]
+[node name="ResolutionLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/ResolutionRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Resolution"
 
-[node name="ResolutionOption" type="OptionButton" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ResolutionRow"]
+[node name="ResolutionOption" type="OptionButton" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/ResolutionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LandFractionRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="LandFractionRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="LandFractionLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/LandFractionRow"]
+[node name="LandFractionLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/LandFractionRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Land %"
 
-[node name="LandFractionSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/LandFractionRow"]
+[node name="LandFractionSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/LandFractionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 2.0
@@ -119,15 +233,15 @@ max_value = 98.0
 step = 1.0
 value = 30.0
 
-[node name="RadiusRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="RadiusRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="RadiusLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RadiusRow"]
+[node name="RadiusLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RadiusRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Radius km"
 
-[node name="RadiusSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RadiusRow"]
+[node name="RadiusSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RadiusRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 1000.0
@@ -135,15 +249,15 @@ max_value = 20000.0
 step = 100.0
 value = 6371.0
 
-[node name="AxialTiltRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="AxialTiltRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="AxialTiltLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AxialTiltRow"]
+[node name="AxialTiltLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AxialTiltRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
-text = "Axial tilt °"
+text = "Axial tilt deg"
 
-[node name="AxialTiltSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AxialTiltRow"]
+[node name="AxialTiltSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AxialTiltRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
@@ -151,15 +265,15 @@ max_value = 90.0
 step = 0.1
 value = 23.44
 
-[node name="MaxElevRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="MaxElevRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="MaxElevLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxElevRow"]
+[node name="MaxElevLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxElevRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Max elev m"
 
-[node name="MaxElevSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxElevRow"]
+[node name="MaxElevSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxElevRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 1000.0
@@ -167,15 +281,15 @@ max_value = 15000.0
 step = 100.0
 value = 8848.0
 
-[node name="MaxDepthRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="MaxDepthRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="MaxDepthLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxDepthRow"]
+[node name="MaxDepthLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxDepthRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Max depth m"
 
-[node name="MaxDepthSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxDepthRow"]
+[node name="MaxDepthSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxDepthRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 2000.0
@@ -183,30 +297,30 @@ max_value = 15000.0
 step = 100.0
 value = 10994.0
 
-[node name="TargetContRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="TargetContRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="TargetContLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/TargetContRow"]
+[node name="TargetContLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/TargetContRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
-text = "Target continents (0=auto)"
+text = "Target continents"
 
-[node name="TargetContSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/TargetContRow"]
+[node name="TargetContSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/TargetContRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
 max_value = 20.0
 value = 0.0
 
-[node name="MountainPctRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="MountainPctRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="MountainPctLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MountainPctRow"]
+[node name="MountainPctLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MountainPctRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Mountain %"
 
-[node name="MountainPctSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MountainPctRow"]
+[node name="MountainPctSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MountainPctRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
@@ -214,15 +328,15 @@ max_value = 30.0
 step = 0.5
 value = 8.0
 
-[node name="RoughnessRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="RoughnessRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="RoughnessLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RoughnessRow"]
+[node name="RoughnessLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RoughnessRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "Terrain roughness"
 
-[node name="RoughnessSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RoughnessRow"]
+[node name="RoughnessSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RoughnessRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
@@ -230,24 +344,24 @@ max_value = 100.0
 step = 5.0
 value = 50.0
 
-[node name="PolarIceRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="PolarIceRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="PolarIceCheck" type="CheckBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/PolarIceRow"]
+[node name="PolarIceCheck" type="CheckBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/PolarIceRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 button_pressed = true
 text = "Polar ice / falloff"
 
-[node name="AvgTempRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="AvgTempRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="AvgTempLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AvgTempRow"]
+[node name="AvgTempLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AvgTempRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
-text = "Avg temp °C"
+text = "Avg temp C"
 
-[node name="AvgTempSpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AvgTempRow"]
+[node name="AvgTempSpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AvgTempRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = -10.0
@@ -255,15 +369,15 @@ max_value = 35.0
 step = 0.5
 value = 14.0
 
-[node name="AridityRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="AridityRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="AridityLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AridityRow"]
+[node name="AridityLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AridityRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
-text = "Aridity (0=lush)"
+text = "Aridity"
 
-[node name="AriditySpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AridityRow"]
+[node name="AriditySpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AridityRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
@@ -271,15 +385,15 @@ max_value = 100.0
 step = 5.0
 value = 50.0
 
-[node name="RiverDensityRow" type="HBoxContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="RiverDensityRow" type="HBoxContainer" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 
-[node name="RiverDensityLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RiverDensityRow"]
+[node name="RiverDensityLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RiverDensityRow"]
 layout_mode = 2
 size_flags_stretch_ratio = 0.5
 text = "River density"
 
-[node name="RiverDensitySpinBox" type="SpinBox" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RiverDensityRow"]
+[node name="RiverDensitySpinBox" type="SpinBox" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RiverDensityRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.0
@@ -287,41 +401,21 @@ max_value = 100.0
 step = 5.0
 value = 50.0
 
-[node name="GenerateButton" type="Button" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="GenerateButton" type="Button" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 text = "Generate World"
 
-[node name="ExpandMapButton" type="Button" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox"]
+[node name="SummaryLabel" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
-text = "Expand map"
-
-[node name="SummaryLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "World Summary"
-autowrap_mode = 2
 
-[node name="SummaryScroll" type="ScrollContainer" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
-custom_minimum_size = Vector2(0, 220)
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="SummaryText" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox/SummaryScroll"]
+[node name="SummaryText" type="Label" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 0
-text = "Generate a world to see continent count, water bodies, mountains, rivers, and climate."
 autowrap_mode = 2
+text = "Generate a world to review continents, climate, rivers, and biome structure."
 
-[node name="MapPreviewLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Map Preview"
-
-[node name="DebugPreview" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox" instance=ExtResource("3")]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="BackButton" type="Button" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
+[node name="BackButton" type="Button" parent="Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox"]
 layout_mode = 2
 text = "Back"

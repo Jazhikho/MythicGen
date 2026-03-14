@@ -2,12 +2,22 @@
 
 ## Current
 
-- Version: `0.0.1.13`
+- Version: `0.0.2.0`
 - Date: `2026-03-14`
 - Type: `feature`
-- Summary: Stronger globe shading; single render mode (Map only); resolution in summary; .uid in gitignore; UI polish.
+- Summary: SurfaceView overhaul with atlas review tab, real generated preview on load, richer climate and biome outputs, and improved terrain rendering.
 
 ## History
+
+### 0.0.2.0
+
+- Surface pipeline: Temperature, precipitation, hydrology, biome assignment, and analysis stages now track the Python reference more closely with calibrated land temperature, mm/yr precipitation, richer river tracing, percentage-based region detection, and detailed biome classes.
+- SurfaceBiomeCatalog: Added centralized biome names and palette so terrain, summaries, atlas layers, and render output share the same biome vocabulary and colors.
+- SurfaceTextureBuilder: Upgraded the composited terrain map with hillshade, depth tinting, shoreline brightening, highland tinting, snow blending, and stronger river integration.
+- SurfacePreview: Rebuilt the UI around a globe/atlas review workflow, render-mode selector, and structured summary. The screen now generates a real world on load instead of showing the synthetic sample package.
+- SurfaceAtlasPreview: Added an atlas-style 2D preview with Terrain & Rivers, Temperature, Precipitation, Biomes, Climate / Moisture, and Detected Regions panels.
+- Surface analysis report: Added major-region summaries and atlas label anchors for continent and island overlays.
+- Integration tests: Added atlas preview coverage and updated SurfacePreview expectations for generated globe + atlas output.
 
 ### 0.0.1.13
 

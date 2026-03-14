@@ -1,3 +1,5 @@
+using System.Text;
+using System.Collections.Generic;
 using Godot;
 using MythicWorldGen.App.Surface;
 using MythicWorldGen.Domain.Rng;
@@ -6,18 +8,17 @@ using MythicWorldGen.Domain.Surface;
 namespace MythicWorldGen.App.Views;
 
 /// <summary>
-/// SurfaceView preview screen with params, Generate, globe, 2D debug panel, and mode selector.
+/// SurfaceView preview screen with parameter controls, 3D globe, atlas review, and a structured summary.
 /// </summary>
 public partial class SurfacePreview : Control
 {
-    /// <summary>
-    /// Emitted when the user requests return to the welcome screen.
-    /// </summary>
     [Signal]
     public delegate void ReturnRequestedEventHandler();
 
     private SurfaceGlobePreviewNode? _globe;
-    private SurfaceDebugPreviewNode? _debugPreview;
+    private SurfaceAtlasPreviewNode? _atlasPreview;
+    private TabContainer? _previewTabs;
+    private OptionButton? _renderModeOption;
     private SpinBox? _seedSpinBox;
     private OptionButton? _resolutionOption;
     private SpinBox? _landFractionSpinBox;
@@ -33,43 +34,39 @@ public partial class SurfacePreview : Control
     private SpinBox? _ariditySpinBox;
     private SpinBox? _riverDensitySpinBox;
     private Button? _generateButton;
-    private Button? _expandMapButton;
     private Label? _summaryText;
 
-    /// <summary>
-    /// Wires controls, populates resolution options, and loads an initial sample.
-    /// </summary>
     public override void _Ready()
     {
-        _globe = GetNodeOrNull<SurfaceGlobePreviewNode>("Main/GlobePanel/Globe");
-        _debugPreview = GetNodeOrNull<SurfaceDebugPreviewNode>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/DebugPreview");
-        _seedSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/SeedRow/SeedSpinBox");
-        _resolutionOption = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ResolutionRow/ResolutionOption");
-        _landFractionSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/LandFractionRow/LandFractionSpinBox");
-        _radiusSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RadiusRow/RadiusSpinBox");
-        _axialTiltSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AxialTiltRow/AxialTiltSpinBox");
-        _maxElevSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxElevRow/MaxElevSpinBox");
-        _maxDepthSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MaxDepthRow/MaxDepthSpinBox");
-        _targetContSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/TargetContRow/TargetContSpinBox");
-        _mountainPctSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/MountainPctRow/MountainPctSpinBox");
-        _roughnessSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RoughnessRow/RoughnessSpinBox");
-        _polarIceCheck = GetNodeOrNull<CheckBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/PolarIceRow/PolarIceCheck");
-        _avgTempSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AvgTempRow/AvgTempSpinBox");
-        _ariditySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/AridityRow/AriditySpinBox");
-        _riverDensitySpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/RiverDensityRow/RiverDensitySpinBox");
-        _generateButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/GenerateButton");
-        _expandMapButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ExpandMapButton");
-        _summaryText = GetNodeOrNull<Label>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/SummaryScroll/SummaryText");
-        Button? backButton = GetNodeOrNull<Button>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/BackButton");
+        _globe = GetNodeOrNull<SurfaceGlobePreviewNode>("Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs/GlobeTab/Globe");
+        _atlasPreview = GetNodeOrNull<SurfaceAtlasPreviewNode>("Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs/AtlasTab/Atlas");
+        _previewTabs = GetNodeOrNull<TabContainer>("Root/Main/ContentPanel/Margin/ContentVBox/PreviewTabs");
+        _renderModeOption = GetNodeOrNull<OptionButton>("Root/Main/ContentPanel/Margin/ContentVBox/Toolbar/RenderModeOption");
+        _seedSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/SeedRow/SeedSpinBox");
+        _resolutionOption = GetNodeOrNull<OptionButton>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/ResolutionRow/ResolutionOption");
+        _landFractionSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/LandFractionRow/LandFractionSpinBox");
+        _radiusSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RadiusRow/RadiusSpinBox");
+        _axialTiltSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AxialTiltRow/AxialTiltSpinBox");
+        _maxElevSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxElevRow/MaxElevSpinBox");
+        _maxDepthSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MaxDepthRow/MaxDepthSpinBox");
+        _targetContSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/TargetContRow/TargetContSpinBox");
+        _mountainPctSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/MountainPctRow/MountainPctSpinBox");
+        _roughnessSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RoughnessRow/RoughnessSpinBox");
+        _polarIceCheck = GetNodeOrNull<CheckBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/PolarIceRow/PolarIceCheck");
+        _avgTempSpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AvgTempRow/AvgTempSpinBox");
+        _ariditySpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/AridityRow/AriditySpinBox");
+        _riverDensitySpinBox = GetNodeOrNull<SpinBox>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/RiverDensityRow/RiverDensitySpinBox");
+        _generateButton = GetNodeOrNull<Button>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/GenerateButton");
+        _summaryText = GetNodeOrNull<Label>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/SummaryText");
+        Button? expandMapButton = GetNodeOrNull<Button>("Root/Main/ContentPanel/Margin/ContentVBox/Toolbar/ExpandMapButton");
+        Button? backButton = GetNodeOrNull<Button>("Root/Main/Sidebar/Margin/SidebarScroll/SidebarVBox/BackButton");
 
-        if (_resolutionOption != null)
+        ConfigureResolutionOptions();
+        ConfigureRenderModeOptions();
+
+        if (_renderModeOption != null)
         {
-            _resolutionOption.Clear();
-            _resolutionOption.AddItem("Low");
-            _resolutionOption.AddItem("Medium");
-            _resolutionOption.AddItem("High");
-            _resolutionOption.AddItem("Ultra");
-            _resolutionOption.Selected = 1;
+            _renderModeOption.ItemSelected += OnRenderModeSelected;
         }
 
         if (_generateButton != null)
@@ -77,9 +74,9 @@ public partial class SurfacePreview : Control
             _generateButton.Pressed += OnGeneratePressed;
         }
 
-        if (_expandMapButton != null)
+        if (expandMapButton != null)
         {
-            _expandMapButton.Pressed += OnExpandMapPressed;
+            expandMapButton.Pressed += OnExpandMapPressed;
         }
 
         if (backButton != null)
@@ -87,10 +84,44 @@ public partial class SurfacePreview : Control
             backButton.Pressed += OnBackPressed;
         }
 
-        LoadSamplePackage();
+        GenerateCurrentWorld();
+    }
+
+    private void ConfigureResolutionOptions()
+    {
+        if (_resolutionOption == null)
+        {
+            return;
+        }
+
+        _resolutionOption.Clear();
+        _resolutionOption.AddItem("Low");
+        _resolutionOption.AddItem("Medium");
+        _resolutionOption.AddItem("High");
+        _resolutionOption.AddItem("Ultra");
+        _resolutionOption.Selected = 1;
+    }
+
+    private void ConfigureRenderModeOptions()
+    {
+        if (_renderModeOption == null)
+        {
+            return;
+        }
+
+        _renderModeOption.Clear();
+        _renderModeOption.AddItem("Beauty");
+        _renderModeOption.AddItem("Debug");
+        _renderModeOption.AddItem("Analysis");
+        _renderModeOption.Selected = 0;
     }
 
     private void OnGeneratePressed()
+    {
+        GenerateCurrentWorld();
+    }
+
+    private void GenerateCurrentWorld()
     {
         WorldSpec spec = BuildSpecFromUi();
         SurfacePipeline pipeline = PipelineRegistration.CreateDefaultPipeline();
@@ -102,17 +133,24 @@ public partial class SurfacePreview : Control
             return;
         }
 
-        if (_globe != null)
-        {
-            _globe.SetPackage(state.SurfacePackage);
-        }
-
-        if (_debugPreview != null)
-        {
-            _debugPreview.SetPackage(state.SurfacePackage);
-        }
-
+        _globe?.SetPackage(state.SurfacePackage);
+        _atlasPreview?.SetWorld(state);
         UpdateSummary(spec, state);
+    }
+
+    private void OnRenderModeSelected(long index)
+    {
+        if (_globe == null)
+        {
+            return;
+        }
+
+        _globe.CurrentProfile = index switch
+        {
+            1 => RenderProfile.Debug,
+            2 => RenderProfile.Analysis,
+            _ => RenderProfile.Beauty,
+        };
     }
 
     private void UpdateSummary(WorldSpec spec, WorldState state)
@@ -125,176 +163,107 @@ public partial class SurfacePreview : Control
         SurfaceAnalysisReport? report = state.AnalysisReport;
         if (report == null)
         {
-            _summaryText.Text = "Generate a world to see continent count, water bodies, mountains, rivers, and climate.";
+            _summaryText.Text = "Generate a world to review continents, climate, rivers, and biome structure.";
             return;
         }
 
-        int landCells = 0;
-        if (state.LandMask != null)
-        {
-            for (int i = 0; i < state.LandMask.Length; i += 1)
-            {
-                if (state.LandMask[i])
-                {
-                    landCells += 1;
-                }
-            }
-        }
-
-        double landPct = state.CellCount > 0 ? (100.0 * landCells / state.CellCount) : 0;
+        int landCells = CountTrue(state.LandMask);
+        double landPct = state.CellCount > 0 ? (100.0 * landCells / state.CellCount) : 0.0;
         double waterPct = 100.0 - landPct;
+        float avgTempC = ComputeLandAverage(state.Temperature, state.LandMask);
+        float avgPrecipMm = ComputeLandAverage(state.Precipitation, state.LandMask);
+        (float highestM, float deepestM) = ComputeHeightExtremes(state.ElevationM, state.LandMask);
 
-        float avgTempC = float.NaN;
-        if (state.Temperature != null && state.LandMask != null)
-        {
-            double sum = 0;
-            int n = 0;
-            for (int i = 0; i < state.Temperature.Length; i += 1)
-            {
-                if (state.LandMask[i])
-                {
-                    sum += state.Temperature[i];
-                    n += 1;
-                }
-            }
-
-            if (n > 0)
-            {
-                avgTempC = (float)(sum / n);
-            }
-        }
-
-        float avgPrecipMm = float.NaN;
-        if (state.Precipitation != null && state.LandMask != null)
-        {
-            double sum = 0;
-            int n = 0;
-            for (int i = 0; i < state.Precipitation.Length; i += 1)
-            {
-                if (state.LandMask[i])
-                {
-                    sum += state.Precipitation[i];
-                    n += 1;
-                }
-            }
-
-            if (n > 0)
-            {
-                avgPrecipMm = (float)(sum / n);
-            }
-        }
-
-        float highestM = float.NaN;
-        float deepestM = float.NaN;
-        if (state.ElevationM != null && state.LandMask != null)
-        {
-            float landMax = float.MinValue;
-            float oceanMin = float.MaxValue;
-            for (int i = 0; i < state.ElevationM.Length; i += 1)
-            {
-                float e = state.ElevationM[i];
-                if (state.LandMask[i] && e > landMax)
-                {
-                    landMax = e;
-                }
-
-                if (!state.LandMask[i] && e < oceanMin)
-                {
-                    oceanMin = e;
-                }
-            }
-
-            if (landMax > float.MinValue)
-            {
-                highestM = landMax;
-            }
-
-            if (oceanMin < float.MaxValue)
-            {
-                deepestM = -oceanMin;
-            }
-        }
-
-        System.Text.StringBuilder sb = new System.Text.StringBuilder();
-        sb.Append("Seed: ");
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("OVERVIEW");
+        sb.Append("Seed ");
         sb.Append(spec.Seed);
-        sb.Append("  |  Radius: ");
+        sb.Append("  |  Radius ");
         sb.Append(spec.RadiusKm.ToString("N0"));
-        sb.Append(" km");
-        sb.Append("\nCircumf. ");
-        sb.Append(state.CircumferenceKm.ToString("N0"));
-        sb.Append(" km  |  Surface ");
-        sb.Append(state.SurfaceAreaKm2.ToString("N0"));
-        sb.Append(" km²");
-        sb.Append("\nResolution: ");
+        sb.AppendLine(" km");
+        sb.Append("Resolution ");
         sb.Append(spec.Resolution);
-        sb.Append(" (");
+        sb.Append("  |  Grid ");
         sb.Append(state.W);
-        sb.Append("×");
+        sb.Append(" x ");
         sb.Append(state.H);
-        sb.Append(")  |  Cell ");
-        sb.Append(state.CellKmX.ToString("N0"));
-        sb.Append("×");
-        sb.Append(state.CellKmY.ToString("N0"));
-        sb.Append(" km");
-        sb.Append("\nLand ");
+        sb.AppendLine();
+        sb.Append("Land ");
         sb.Append(landPct.ToString("F1"));
-        sb.Append("% / Water ");
+        sb.Append("%  |  Water ");
         sb.Append(waterPct.ToString("F1"));
-        sb.Append("%  (target ");
-        sb.Append((spec.LandFraction * 100).ToString("F1"));
-        sb.Append("% land)");
-        sb.Append("\nContinents: ");
+        sb.Append("%  |  Target ");
+        sb.Append((spec.LandFraction * 100d).ToString("F1"));
+        sb.AppendLine("% land");
+        sb.Append("Continents ");
         sb.Append(report.ContinentCount);
-        sb.Append("  |  Major isl: ");
+        sb.Append("  |  Major islands ");
         sb.Append(report.MajorIslandCount);
-        sb.Append("  |  Minor isl: ");
+        sb.Append("  |  Minor islands ");
         sb.Append(report.MinorIslandCount);
-        sb.Append("\nOceans: ");
+        sb.AppendLine();
+        sb.Append("Oceans ");
         sb.Append(report.OceanCount);
-        sb.Append("  |  Seas: ");
+        sb.Append("  |  Seas ");
         sb.Append(report.SeaCount);
-        sb.Append("  |  Lakes: ");
+        sb.Append("  |  Lakes ");
         sb.Append(report.LakeCount);
-        sb.Append("\nMountain ranges: ");
+        sb.AppendLine();
+        sb.Append("Mountain ranges ");
         sb.Append(report.MountainRangeCount);
-        sb.Append("  |  Major rivers: ");
+        sb.Append("  |  Major rivers ");
         sb.Append(report.MajorRiverCount);
+        sb.AppendLine();
+
         if (!float.IsNaN(avgTempC))
         {
-            sb.Append("\nAvg land temp: ");
+            sb.Append("Avg land temp ");
             sb.Append(avgTempC.ToString("F1"));
-            sb.Append(" °C (target ");
+            sb.Append(" C  |  Target ");
             sb.Append(spec.AvgLandTempC.ToString("F1"));
-            sb.Append(" °C)");
+            sb.AppendLine(" C");
         }
 
         if (!float.IsNaN(avgPrecipMm))
         {
-            sb.Append("\nAvg land precip: ");
-            sb.Append(avgPrecipMm.ToString("F2"));
-            sb.Append(" (rel)");
+            sb.Append("Avg land precip ");
+            sb.Append(avgPrecipMm.ToString("F0"));
+            sb.AppendLine(" mm/yr");
         }
 
         if (!float.IsNaN(highestM))
         {
-            sb.Append("\nHighest: ");
+            sb.Append("Highest ");
             sb.Append(highestM.ToString("N0"));
-            sb.Append(" m");
+            sb.Append(" m  |  Deepest ocean ");
+            sb.Append(deepestM.ToString("N0"));
+            sb.AppendLine(" m");
         }
 
-        if (!float.IsNaN(deepestM))
+        if (report.Regions.Count > 0)
         {
-            sb.Append("  |  Deepest ocean: ");
-            sb.Append(deepestM.ToString("N0"));
-            sb.Append(" m");
+            sb.AppendLine();
+            sb.AppendLine("DETECTED REGIONS");
+            foreach (SurfaceRegionSummary region in report.Regions)
+            {
+                sb.Append(region.Id);
+                sb.Append("  ");
+                sb.Append(region.AreaFractionOfWorld.ToString("P1"));
+                sb.Append(" of world");
+                if (region.IsContinent)
+                {
+                    sb.Append("  |  continent");
+                }
+
+                sb.AppendLine();
+            }
         }
 
         AppendBiomeBreakdown(state, sb);
         _summaryText.Text = sb.ToString();
     }
 
-    private static void AppendBiomeBreakdown(WorldState state, System.Text.StringBuilder sb)
+    private static void AppendBiomeBreakdown(WorldState state, StringBuilder sb)
     {
         if (state.Biomes == null || state.LandMask == null)
         {
@@ -311,13 +280,13 @@ public partial class SurfacePreview : Control
             }
 
             landCount += 1;
-            byte b = state.Biomes[i];
-            if (!counts.ContainsKey(b))
+            byte biome = state.Biomes[i];
+            if (!counts.ContainsKey(biome))
             {
-                counts[b] = 0;
+                counts[biome] = 0;
             }
 
-            counts[b] += 1;
+            counts[biome] += 1;
         }
 
         if (landCount == 0)
@@ -325,101 +294,48 @@ public partial class SurfacePreview : Control
             return;
         }
 
-        sb.Append("\n\nBiomes (land):");
-        byte[] order = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-        foreach (byte b in order)
+        List<(byte biome, int count)> ordered = new List<(byte biome, int count)>();
+        foreach (System.Collections.Generic.KeyValuePair<byte, int> pair in counts)
         {
-            if (!counts.TryGetValue(b, out int ct))
+            ordered.Add((pair.Key, pair.Value));
+        }
+
+        ordered.Sort((a, b) => b.count.CompareTo(a.count));
+
+        sb.AppendLine();
+        sb.AppendLine("BIOME MIX");
+        int shown = 0;
+        foreach ((byte biome, int count) in ordered)
+        {
+            if (biome == 0)
             {
                 continue;
             }
 
-            double pct = 100.0 * ct / landCount;
-            string name = GetBiomeName(b);
-            sb.Append("\n  ");
+            double pct = 100.0 * count / landCount;
             sb.Append(pct.ToString("F1"));
             sb.Append("%  ");
-            sb.Append(name);
-        }
-    }
-
-    private static string GetBiomeName(byte id)
-    {
-        switch (id)
-        {
-            case 0: return "Ocean";
-            case 1: return "Ice / Snow";
-            case 2: return "Tundra";
-            case 3: return "Boreal (dry)";
-            case 4: return "Boreal (moist)";
-            case 5: return "Grassland / Desert";
-            case 6: return "Temperate Forest";
-            case 7: return "Temperate Rainforest";
-            case 8: return "Subtropical Forest";
-            case 9: return "Tropical Forest";
-            case 10: return "Mountain";
-            default: return "?";
+            sb.AppendLine(SurfaceBiomeCatalog.GetName(biome));
+            shown += 1;
+            if (shown >= 8)
+            {
+                break;
+            }
         }
     }
 
     private WorldSpec BuildSpecFromUi()
     {
-        int seed = 42;
-        if (_seedSpinBox != null)
-        {
-            seed = (int)_seedSpinBox.Value;
-        }
-
         string resolution = "medium";
         if (_resolutionOption != null)
         {
-            int idx = (int)_resolutionOption.Selected;
-            if (idx == 0)
+            resolution = _resolutionOption.Selected switch
             {
-                resolution = "low";
-            }
-            else if (idx == 1)
-            {
-                resolution = "medium";
-            }
-            else if (idx == 2)
-            {
-                resolution = "high";
-            }
-            else if (idx == 3)
-            {
-                resolution = "ultra";
-            }
-        }
-
-        double landFraction = 0.30;
-        if (_landFractionSpinBox != null)
-        {
-            landFraction = _landFractionSpinBox.Value / 100.0;
-        }
-
-        double radiusKm = 6371.0;
-        if (_radiusSpinBox != null)
-        {
-            radiusKm = _radiusSpinBox.Value;
-        }
-
-        double axialTiltDeg = 23.44;
-        if (_axialTiltSpinBox != null)
-        {
-            axialTiltDeg = _axialTiltSpinBox.Value;
-        }
-
-        double maxElevM = 8848.0;
-        if (_maxElevSpinBox != null)
-        {
-            maxElevM = _maxElevSpinBox.Value;
-        }
-
-        double maxDepthM = 10994.0;
-        if (_maxDepthSpinBox != null)
-        {
-            maxDepthM = _maxDepthSpinBox.Value;
+                0 => "low",
+                2 => "high",
+                3 => "ultra",
+                _ => "medium",
+            };
         }
 
         int? targetContinents = null;
@@ -428,97 +344,48 @@ public partial class SurfacePreview : Control
             targetContinents = (int)_targetContSpinBox.Value;
         }
 
-        double mountainPct = 0.08;
-        if (_mountainPctSpinBox != null)
-        {
-            mountainPct = _mountainPctSpinBox.Value / 100.0;
-        }
-
-        double terrainRoughness = 0.50;
-        if (_roughnessSpinBox != null)
-        {
-            terrainRoughness = _roughnessSpinBox.Value / 100.0;
-        }
-
-        bool polarIce = true;
-        if (_polarIceCheck != null)
-        {
-            polarIce = _polarIceCheck.ButtonPressed;
-        }
-
-        double avgLandTempC = 14.0;
-        if (_avgTempSpinBox != null)
-        {
-            avgLandTempC = _avgTempSpinBox.Value;
-        }
-
-        double aridity = 0.50;
-        if (_ariditySpinBox != null)
-        {
-            aridity = _ariditySpinBox.Value / 100.0;
-        }
-
-        double riverDensity = 0.50;
-        if (_riverDensitySpinBox != null)
-        {
-            riverDensity = _riverDensitySpinBox.Value / 100.0;
-        }
-
         return new WorldSpec
         {
-            Seed = seed,
-            RadiusKm = radiusKm,
-            AxialTiltDeg = axialTiltDeg,
-            MaxElevationM = maxElevM,
-            MaxDepthM = maxDepthM,
-            LandFraction = landFraction,
+            Seed = _seedSpinBox != null ? (int)_seedSpinBox.Value : 42,
+            RadiusKm = _radiusSpinBox?.Value ?? 6371d,
+            AxialTiltDeg = _axialTiltSpinBox?.Value ?? 23.44d,
+            MaxElevationM = _maxElevSpinBox?.Value ?? 8848d,
+            MaxDepthM = _maxDepthSpinBox?.Value ?? 10994d,
+            LandFraction = (_landFractionSpinBox?.Value ?? 30d) / 100d,
             TargetContinents = targetContinents,
-            MountainPct = mountainPct,
-            TerrainRoughness = terrainRoughness,
-            PolarIce = polarIce,
-            AvgLandTempC = avgLandTempC,
-            Aridity = aridity,
-            RiverDensity = riverDensity,
+            MountainPct = (_mountainPctSpinBox?.Value ?? 8d) / 100d,
+            TerrainRoughness = (_roughnessSpinBox?.Value ?? 50d) / 100d,
+            PolarIce = _polarIceCheck?.ButtonPressed ?? true,
+            AvgLandTempC = _avgTempSpinBox?.Value ?? 14d,
+            Aridity = (_ariditySpinBox?.Value ?? 50d) / 100d,
+            RiverDensity = (_riverDensitySpinBox?.Value ?? 50d) / 100d,
             Resolution = resolution,
         };
     }
 
-    private void LoadSamplePackage()
-    {
-        SurfaceDataPackage package = SurfaceDataPackage.CreateSample(128, 64);
-
-        if (_globe != null)
-        {
-            _globe.SetPackage(package);
-        }
-
-        if (_debugPreview != null)
-        {
-            _debugPreview.SetPackage(package);
-        }
-    }
-
     private void OnExpandMapPressed()
     {
-        Texture2D? mapTexture = _globe?.GetMapTexture();
-        if (mapTexture == null)
+        Texture2D? texture = _previewTabs != null && _previewTabs.CurrentTab == 1
+            ? _atlasPreview?.GetTerrainTexture()
+            : _globe?.GetMapTexture() ?? _atlasPreview?.GetTerrainTexture();
+        if (texture == null)
         {
             return;
         }
 
         Window window = new Window();
-        window.Title = "Map (expand view)";
-        window.Size = new Vector2I(900, 500);
+        window.Title = "Terrain review";
+        window.Size = new Vector2I(1280, 720);
         window.Unresizable = false;
         window.CloseRequested += () => window.QueueFree();
 
         MarginContainer margin = new MarginContainer();
         margin.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         margin.SetOffsetsPreset(Control.LayoutPreset.FullRect);
-        margin.AddThemeConstantOverride("margin_left", 8);
-        margin.AddThemeConstantOverride("margin_top", 8);
-        margin.AddThemeConstantOverride("margin_right", 8);
-        margin.AddThemeConstantOverride("margin_bottom", 8);
+        margin.AddThemeConstantOverride("margin_left", 12);
+        margin.AddThemeConstantOverride("margin_top", 12);
+        margin.AddThemeConstantOverride("margin_right", 12);
+        margin.AddThemeConstantOverride("margin_bottom", 12);
         window.AddChild(margin);
 
         TextureRect texRect = new TextureRect();
@@ -526,15 +393,84 @@ public partial class SurfacePreview : Control
         texRect.SetOffsetsPreset(Control.LayoutPreset.FullRect);
         texRect.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
         texRect.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-        texRect.Texture = mapTexture;
+        texRect.Texture = texture;
         margin.AddChild(texRect);
 
         AddChild(window);
-        window.PopupCentered(new Vector2I(900, 500));
+        window.PopupCentered(new Vector2I(1280, 720));
     }
 
     private void OnBackPressed()
     {
         EmitSignal(SignalName.ReturnRequested);
+    }
+
+    private static int CountTrue(bool[]? mask)
+    {
+        if (mask == null)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        for (int i = 0; i < mask.Length; i += 1)
+        {
+            if (mask[i])
+            {
+                count += 1;
+            }
+        }
+
+        return count;
+    }
+
+    private static float ComputeLandAverage(float[]? values, bool[]? landMask)
+    {
+        if (values == null || landMask == null)
+        {
+            return float.NaN;
+        }
+
+        double sum = 0;
+        int count = 0;
+        for (int i = 0; i < values.Length; i += 1)
+        {
+            if (!landMask[i])
+            {
+                continue;
+            }
+
+            sum += values[i];
+            count += 1;
+        }
+
+        return count > 0 ? (float)(sum / count) : float.NaN;
+    }
+
+    private static (float highest, float deepest) ComputeHeightExtremes(float[]? values, bool[]? landMask)
+    {
+        if (values == null || landMask == null)
+        {
+            return (float.NaN, float.NaN);
+        }
+
+        float landMax = float.MinValue;
+        float oceanMin = float.MaxValue;
+        for (int i = 0; i < values.Length; i += 1)
+        {
+            if (landMask[i] && values[i] > landMax)
+            {
+                landMax = values[i];
+            }
+
+            if (!landMask[i] && values[i] < oceanMin)
+            {
+                oceanMin = values[i];
+            }
+        }
+
+        return (
+            landMax > float.MinValue ? landMax : float.NaN,
+            oceanMin < float.MaxValue ? -oceanMin : float.NaN);
     }
 }

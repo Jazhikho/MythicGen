@@ -195,4 +195,45 @@ public sealed class SurfaceAnalysisReport
     /// Gets or sets the number of major rivers traced.
     /// </summary>
     public int MajorRiverCount { get; set; }
+
+    /// <summary>
+    /// Gets the detected major land regions for atlas overlays and summaries.
+    /// </summary>
+    public List<SurfaceRegionSummary> Regions { get; } = new List<SurfaceRegionSummary>();
+}
+
+/// <summary>
+/// Describes a detected land region such as a continent or major island.
+/// </summary>
+public sealed class SurfaceRegionSummary
+{
+    /// <summary>
+    /// Gets or sets the stable short label shown on region overlays.
+    /// </summary>
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets whether the region is a continent-sized landmass.
+    /// </summary>
+    public bool IsContinent { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of cells in the region.
+    /// </summary>
+    public int CellCount { get; set; }
+
+    /// <summary>
+    /// Gets or sets the world area fraction covered by the region.
+    /// </summary>
+    public float AreaFractionOfWorld { get; set; }
+
+    /// <summary>
+    /// Gets or sets the normalized centroid x coordinate for overlays.
+    /// </summary>
+    public float CentroidX { get; set; }
+
+    /// <summary>
+    /// Gets or sets the normalized centroid y coordinate for overlays.
+    /// </summary>
+    public float CentroidY { get; set; }
 }

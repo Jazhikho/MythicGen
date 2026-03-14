@@ -9,12 +9,6 @@ namespace MythicWorldGen.Domain.Surface.Stages;
 /// </summary>
 public static class AnalyseStage
 {
-    private const int ContinentMinCells = 8000;
-    private const int MajorIslandMinCells = 500;
-    private const int MinorIslandMaxCells = 500;
-    private const int OceanMinCells = 10000;
-    private const int SeaMinCells = 1000;
-    private const int LakeMaxCells = 1000;
     private const float MountainElevM = 2000f;
 
     /// <summary>
@@ -53,6 +47,7 @@ public static class AnalyseStage
         int continents = 0;
         int majorIslands = 0;
         int minorIslands = 0;
+        List<(int label, int size)> rankedLand = new List<(int label, int size)>();
         foreach (KeyValuePair<int, int> kv in landSizes)
         {
             if (kv.Key == 0)
@@ -60,15 +55,17 @@ public static class AnalyseStage
                 continue;
             }
 
-            if (kv.Value >= ContinentMinCells)
+            rankedLand.Add((kv.Key, kv.Value));
+            float pct = kv.Value / (float)count;
+            if (pct >= 0.02f)
             {
                 continents += 1;
             }
-            else if (kv.Value >= MajorIslandMinCells)
+            else if (pct >= 0.002f)
             {
                 majorIslands += 1;
             }
-            else if (kv.Value <= MinorIslandMaxCells && kv.Value > 0)
+            else
             {
                 minorIslands += 1;
             }
@@ -84,24 +81,26 @@ public static class AnalyseStage
                 continue;
             }
 
-            if (kv.Value >= OceanMinCells)
+            bool touchesEdge = TouchesEdge(waterLabels, kv.Key, w, h);
+            float pct = kv.Value / (float)count;
+            if (!touchesEdge)
+            {
+                lakes += 1;
+            }
+            else if (pct >= 0.04f)
             {
                 oceans += 1;
             }
-            else if (kv.Value >= SeaMinCells)
+            else if (pct >= 0.004f)
             {
                 seas += 1;
-            }
-            else if (kv.Value <= LakeMaxCells && kv.Value > 0)
-            {
-                lakes += 1;
             }
         }
 
         int mountainRanges = CountMountainRanges(elev, land, w, h);
         int majorRivers = state.Rivers?.Count ?? 0;
 
-        state.AnalysisReport = new SurfaceAnalysisReport
+        SurfaceAnalysisReport report = new SurfaceAnalysisReport
         {
             ContinentCount = continents,
             MajorIslandCount = majorIslands,
@@ -112,6 +111,32 @@ public static class AnalyseStage
             MountainRangeCount = mountainRanges,
             MajorRiverCount = majorRivers,
         };
+
+        rankedLand.Sort((a, b) => b.size.CompareTo(a.size));
+        int continentIndex = 1;
+        int islandIndex = 1;
+        foreach ((int label, int size) in rankedLand)
+        {
+            float pct = size / (float)count;
+            if (pct < 0.002f)
+            {
+                continue;
+            }
+
+            (float centroidX, float centroidY) = ComputeCentroid(landLabels, label, w, h);
+            bool isContinent = pct >= 0.02f;
+            report.Regions.Add(new SurfaceRegionSummary
+            {
+                Id = isContinent ? $"C{continentIndex++}" : $"I{islandIndex++}",
+                IsContinent = isContinent,
+                CellCount = size,
+                AreaFractionOfWorld = pct,
+                CentroidX = centroidX,
+                CentroidY = centroidY,
+            });
+        }
+
+        state.AnalysisReport = report;
     }
 
     private static int[] LabelComponents(bool[] mask, int w, int h, bool isLand)
@@ -211,6 +236,73 @@ public static class AnalyseStage
             }
         }
 
-        return unique.Count;
+        int ranges = 0;
+        foreach (int label in unique)
+        {
+            int cells = 0;
+            for (int i = 0; i < labels.Length; i += 1)
+            {
+                if (labels[i] == label)
+                {
+                    cells += 1;
+                }
+            }
+
+            if (cells > 15)
+            {
+                ranges += 1;
+            }
+        }
+
+        return ranges;
+    }
+
+    private static bool TouchesEdge(int[] labels, int label, int w, int h)
+    {
+        for (int x = 0; x < w; x += 1)
+        {
+            if (labels[x] == label || labels[((h - 1) * w) + x] == label)
+            {
+                return true;
+            }
+        }
+
+        for (int y = 0; y < h; y += 1)
+        {
+            if (labels[y * w] == label || labels[(y * w) + (w - 1)] == label)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static (float centroidX, float centroidY) ComputeCentroid(int[] labels, int label, int w, int h)
+    {
+        double sumX = 0;
+        double sumY = 0;
+        double count = 0;
+        for (int y = 0; y < h; y += 1)
+        {
+            for (int x = 0; x < w; x += 1)
+            {
+                if (labels[(y * w) + x] != label)
+                {
+                    continue;
+                }
+
+                sumX += x;
+                sumY += y;
+                count += 1;
+            }
+        }
+
+        if (count <= 0)
+        {
+            return (0.5f, 0.5f);
+        }
+
+        return ((float)((sumX / count) / w), (float)((sumY / count) / h));
     }
 }

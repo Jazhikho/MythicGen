@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using MythicWorldGen.Domain.Rng;
 
 namespace MythicWorldGen.Domain.Surface.Stages;
@@ -132,22 +131,5 @@ public static class BuildSurfacePackageStage
         state.SurfacePackage = package;
     }
 
-    private static SurfacePalette CreateDefaultBiomePalette()
-    {
-        Dictionary<byte, RgbColor> entries = new Dictionary<byte, RgbColor>
-        {
-            [0] = new RgbColor(0.2f, 0.4f, 0.7f),
-            [1] = new RgbColor(0.95f, 0.95f, 1f),
-            [2] = new RgbColor(0.5f, 0.55f, 0.5f),
-            [3] = new RgbColor(0.6f, 0.5f, 0.35f),
-            [4] = new RgbColor(0.2f, 0.45f, 0.25f),
-            [5] = new RgbColor(0.75f, 0.65f, 0.4f),
-            [6] = new RgbColor(0.35f, 0.55f, 0.3f),
-            [7] = new RgbColor(0.25f, 0.5f, 0.25f),
-            [8] = new RgbColor(0.5f, 0.6f, 0.35f),
-            [9] = new RgbColor(0.2f, 0.5f, 0.2f),
-            [10] = new RgbColor(0.5f, 0.5f, 0.55f),
-        };
-        return new SurfacePalette(entries);
-    }
+    private static SurfacePalette CreateDefaultBiomePalette() => SurfaceBiomeCatalog.CreatePalette();
 }

@@ -4,13 +4,10 @@ using MythicWorldGen.Domain.Rng;
 namespace MythicWorldGen.Domain.Surface.Stages;
 
 /// <summary>
-/// Latitude-based temperature plus lapse and continentality; optional calibration to avg land temp.
+/// Latitude-based temperature plus lapse and continental cooling, calibrated to the target land average.
 /// </summary>
 public static class TemperatureStage
 {
-    private const float LapseRatePerKm = -6.5f / 1000f;
-    private const float ContinentalityFactor = 0.15f;
-
     /// <summary>
     /// Runs the temperature stage: fills state.Temperature (Celsius).
     /// </summary>
@@ -41,23 +38,26 @@ public static class TemperatureStage
 
         for (int i = 0; i < count; i += 1)
         {
-            float latDeg = lat[i];
-            float baseTemp = 28f - (float)(0.6 * Math.Abs(latDeg));
-            float lapse = elev[i] * LapseRatePerKm;
-            float cont = 0f;
+            float absLat = Math.Abs(lat[i]);
+            float latFactor = absLat / 90f;
+            float baseLand = 30f + ((-25f - 30f) * MathF.Pow(latFactor, 1.6f));
+            float baseOcean = 28f + ((-22f - 28f) * MathF.Pow(latFactor, 1.3f));
+            float lapse = land[i] ? Math.Max(elev[i], 0f) * 6.5f / 1000f : 0f;
+            float continentalCooling = 0f;
             if (oceanDist != null && land[i])
             {
-                cont = Math.Min(1f, oceanDist[i] / 50f) * ContinentalityFactor * 10f;
+                float coastKm = oceanDist[i] * (float)state.CellKmX;
+                continentalCooling = -2.5f * Math.Min(coastKm / 1500f, 1f);
             }
 
-            temp[i] = baseTemp + lapse + cont;
+            temp[i] = land[i] ? baseLand - lapse + continentalCooling : baseOcean;
         }
 
-        CalibrateLandTemp(spec, state, temp, land);
+        CalibrateLandTemp(spec, temp, land);
         state.Temperature = temp;
     }
 
-    private static void CalibrateLandTemp(WorldSpec spec, WorldState state, float[] temp, bool[] land)
+    private static void CalibrateLandTemp(WorldSpec spec, float[] temp, bool[] land)
     {
         double sum = 0;
         int n = 0;
@@ -79,7 +79,7 @@ public static class TemperatureStage
         double delta = spec.AvgLandTempC - avg;
         for (int i = 0; i < temp.Length; i += 1)
         {
-            temp[i] += (float)delta;
+            temp[i] += land[i] ? (float)delta : (float)(delta * 0.4);
         }
     }
 }

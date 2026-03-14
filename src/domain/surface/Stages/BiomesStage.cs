@@ -4,18 +4,13 @@ using MythicWorldGen.Domain.Rng;
 namespace MythicWorldGen.Domain.Surface.Stages;
 
 /// <summary>
-/// Assigns biome IDs from temperature, moisture, and elevation.
+/// Assigns biome IDs from temperature, precipitation, moisture, elevation, and land mask.
 /// </summary>
 public static class BiomesStage
 {
-    private const float SnowTemp = 0f;
-    private const float TundraTemp = 5f;
-    private const float BorealTemp = 10f;
-    private const float TemperateTemp = 18f;
-    private const float SubtropicalTemp = 24f;
-    private const float DryMoisture = 0.25f;
-    private const float MoistMoisture = 0.55f;
-    private const float MountainElev = 2000f;
+    private const float AlpineElevM = 4000f;
+    private const float MontaneElevM = 2500f;
+    private const float WetlandMoisture = 0.85f;
 
     /// <summary>
     /// Runs the biomes stage: fills state.Biomes (byte IDs).
@@ -33,13 +28,14 @@ public static class BiomesStage
         }
 
         float[]? temp = state.Temperature;
+        float[]? precipitation = state.Precipitation;
         float[]? moisture = state.Moisture;
         float[]? elev = state.ElevationM;
         bool[]? land = state.LandMask;
 
-        if (temp == null || moisture == null || elev == null || land == null)
+        if (temp == null || precipitation == null || moisture == null || elev == null || land == null)
         {
-            throw new InvalidOperationException("Biomes stage requires Temperature, Moisture, ElevationM, LandMask.");
+            throw new InvalidOperationException("Biomes stage requires Temperature, Precipitation, Moisture, ElevationM, LandMask.");
         }
 
         int count = state.CellCount;
@@ -54,67 +50,91 @@ public static class BiomesStage
             }
 
             float t = temp[i];
+            float p = precipitation[i];
             float m = moisture[i];
             float e = elev[i];
 
-            if (e > MountainElev)
+            if (e > AlpineElevM)
             {
-                biomes[i] = 10;
+                biomes[i] = 16;
                 continue;
             }
 
-            if (t < SnowTemp)
+            if (e > MontaneElevM)
+            {
+                biomes[i] = p > 500f ? (byte)17 : (byte)16;
+                continue;
+            }
+
+            if (t < -10f)
             {
                 biomes[i] = 1;
             }
-            else if (t < TundraTemp)
+            else if (t < 0f)
             {
                 biomes[i] = 2;
             }
-            else if (t < BorealTemp)
+            else if (t < 5f)
             {
-                biomes[i] = m < DryMoisture ? (byte)3 : (byte)4;
+                biomes[i] = p >= 400f ? (byte)3 : (byte)4;
             }
-            else if (t < TemperateTemp)
+            else if (t < 15f)
             {
-                if (m < DryMoisture)
+                if (p >= 1500f)
                 {
                     biomes[i] = 5;
                 }
-                else if (m < MoistMoisture)
+                else if (p >= 750f)
                 {
                     biomes[i] = 6;
                 }
-                else
+                else if (p >= 300f)
                 {
                     biomes[i] = 7;
                 }
-            }
-            else if (t < SubtropicalTemp)
-            {
-                if (m < DryMoisture)
-                {
-                    biomes[i] = 5;
-                }
-                else if (m < MoistMoisture)
+                else
                 {
                     biomes[i] = 8;
                 }
-                else
+            }
+            else if (t < 22f)
+            {
+                if (p >= 1000f)
+                {
+                    biomes[i] = 10;
+                }
+                else if (p >= 400f)
                 {
                     biomes[i] = 9;
+                }
+                else
+                {
+                    biomes[i] = 11;
                 }
             }
             else
             {
-                if (m < DryMoisture)
+                if (p >= 2000f)
                 {
-                    biomes[i] = 5;
+                    biomes[i] = 12;
+                }
+                else if (p >= 1000f)
+                {
+                    biomes[i] = 13;
+                }
+                else if (p >= 500f)
+                {
+                    biomes[i] = 14;
                 }
                 else
                 {
-                    biomes[i] = 9;
+                    biomes[i] = 15;
                 }
+            }
+
+            if (m > WetlandMoisture && e > 0f && e < 200f)
+            {
+                biomes[i] = 18;
             }
         }
 
