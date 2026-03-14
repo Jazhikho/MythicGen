@@ -1,0 +1,105 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/app/surface_preview/SurfacePreview.cs" id="1"]
+[ext_resource type="PackedScene" path="res://src/app/surface/SurfaceGlobePreview.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/app/surface/SurfaceDebugPreview.tscn" id="3"]
+
+[node name="SurfacePreview" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Main" type="HSplitContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+split_offset = 400
+
+[node name="GlobePanel" type="PanelContainer" parent="Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Globe" parent="Main/GlobePanel" instance=ExtResource("2")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DebugPanel" type="PanelContainer" parent="Main"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Main/DebugPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ParamsLabel" type="Label" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+text = "Parameters"
+
+[node name="SeedRow" type="HBoxContainer" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+
+[node name="SeedLabel" type="Label" parent="Main/DebugPanel/VBox/SeedRow"]
+layout_mode = 2
+size_flags_stretch_ratio = 0.5
+text = "Seed"
+
+[node name="SeedSpinBox" type="SpinBox" parent="Main/DebugPanel/VBox/SeedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -999999.0
+max_value = 999999.0
+value = 42.0
+
+[node name="ResolutionRow" type="HBoxContainer" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+
+[node name="ResolutionLabel" type="Label" parent="Main/DebugPanel/VBox/ResolutionRow"]
+layout_mode = 2
+size_flags_stretch_ratio = 0.5
+text = "Resolution"
+
+[node name="ResolutionOption" type="OptionButton" parent="Main/DebugPanel/VBox/ResolutionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LandFractionRow" type="HBoxContainer" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+
+[node name="LandFractionLabel" type="Label" parent="Main/DebugPanel/VBox/LandFractionRow"]
+layout_mode = 2
+size_flags_stretch_ratio = 0.5
+text = "Land %"
+
+[node name="LandFractionSpinBox" type="SpinBox" parent="Main/DebugPanel/VBox/LandFractionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 2.0
+max_value = 98.0
+step = 1.0
+value = 30.0
+
+[node name="GenerateButton" type="Button" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+text = "Generate World"
+
+[node name="ModeLabel" type="Label" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+text = "Render Mode"
+
+[node name="ModePicker" type="OptionButton" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+
+[node name="DebugPreview" parent="Main/DebugPanel/VBox" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="Main/DebugPanel/VBox"]
+layout_mode = 2
+text = "Back"

@@ -22,9 +22,9 @@ This document reflects the **current** project layout so contributors can find w
 ### Source and tests
 
 - `src/` — application and domain code
-  - `src/domain/` — pure logic and neutral contracts (cosmology, world, rng, export, etc.)
+  - `src/domain/` — pure logic and neutral contracts (cosmology, world, rng, export, surface, etc.)
   - `src/services/` — persistence, export, manifests
-  - `src/app/` — Godot scenes, navigation, workbench UI
+  - `src/app/` — Godot scenes, navigation, workbench UI, surface preview (SurfaceTextureBuilder, SurfaceGlobePreviewNode, SurfaceDebugPreviewNode), surface_preview (SurfacePreview screen)
 - `Tests/` — C# test suites and GDScript headless harness (`RunTestsHeadless.gd`, `TestRegistry.cs`)
 
 ### Content and data

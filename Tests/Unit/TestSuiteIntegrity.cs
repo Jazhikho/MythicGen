@@ -37,5 +37,9 @@ public sealed class TestSuiteIntegrity : DotNetNativeTestSuite
         AssertEx.True(suiteNames.Contains(nameof(TestProvenanceCompleteness)), "Provenance completeness suite must remain registered.");
         AssertEx.True(suiteNames.Contains(nameof(TestAppBootstrap)), "App bootstrap suite must remain registered.");
         AssertEx.True(suiteNames.Contains(nameof(TestWorldWorkbenchFlow)), "Workbench flow suite must remain registered.");
+        AssertEx.True(suiteNames.Contains(nameof(TestSurfaceValidator)), "Surface validator suite must remain registered.");
+        AssertEx.True(suiteNames.Contains(nameof(TestSurfaceDebugPreview)), "Surface debug preview suite must remain registered.");
+        AssertEx.True(suiteNames.Contains(nameof(TestNormalMapBuilder)), "Normal map builder suite must remain registered.");
+        AssertEx.True(suiteNames.Contains(nameof(TestSurfacePipeline)), "Surface pipeline suite must remain registered.");
     }
 }

@@ -28,10 +28,10 @@ public sealed class TestAppBootstrap : DotNetNativeTestSuite
     {
         WelcomeScreen screen = await IntegrationTestUtils.AddSceneToRootAsync<WelcomeScreen>("res://src/app/WelcomeScreen.tscn");
 
-        Button openWorkbenchButton = screen.GetNode<Button>("Panel/Content/OpenWorkbenchButton");
+        Button surfacePreviewButton = screen.GetNode<Button>("Panel/Content/SurfacePreviewButton");
         Button quitButton = screen.GetNode<Button>("Panel/Content/QuitButton");
 
-        AssertEx.NotNull(openWorkbenchButton, "Welcome screen should expose the workbench button.");
+        AssertEx.NotNull(surfacePreviewButton, "Welcome screen should expose the SurfaceView preview button.");
         AssertEx.NotNull(quitButton, "Welcome screen should expose the quit button.");
 
         await IntegrationTestUtils.RemoveNodeAsync(screen);

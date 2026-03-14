@@ -8,10 +8,10 @@ namespace MythicWorldGen.App;
 public partial class WelcomeScreen : Control
 {
     /// <summary>
-    /// Emitted when the user requests the world workbench.
+    /// Emitted when the user requests the SurfaceView (world map) preview.
     /// </summary>
     [Signal]
-    public delegate void OpenWorkbenchRequestedEventHandler();
+    public delegate void OpenSurfacePreviewRequestedEventHandler();
 
     /// <summary>
     /// Emitted when the user requests application shutdown.
@@ -24,16 +24,25 @@ public partial class WelcomeScreen : Control
     /// </summary>
     public override void _Ready()
     {
-        Button openWorkbenchButton = GetNode<Button>("Panel/Content/OpenWorkbenchButton");
+        Button surfacePreviewButton = GetNode<Button>("Panel/Content/SurfacePreviewButton");
+        Button creditsButton = GetNode<Button>("Panel/Content/CreditsButton");
         Button quitButton = GetNode<Button>("Panel/Content/QuitButton");
 
-        openWorkbenchButton.Pressed += OnOpenWorkbenchPressed;
+        surfacePreviewButton.Pressed += OnSurfacePreviewPressed;
+        creditsButton.Pressed += OnCreditsPressed;
         quitButton.Pressed += OnQuitPressed;
     }
 
-    private void OnOpenWorkbenchPressed()
+    private void OnSurfacePreviewPressed()
     {
-        EmitSignal(SignalName.OpenWorkbenchRequested);
+        EmitSignal(SignalName.OpenSurfacePreviewRequested);
+    }
+
+    private void OnCreditsPressed()
+    {
+        AcceptDialog creditsDialog = GetNode<AcceptDialog>("CreditsDialog");
+        creditsDialog.DialogText = "AI development assistants:\n• Cursor\n• Codex\n\nApplication icon:\nDragon free icon by Icongeek26 (Flaticon).\nhttps://www.flaticon.com/free-icon/dragon_2602964\nUsed under Flaticon License with attribution.";
+        creditsDialog.PopupCentered();
     }
 
     private void OnQuitPressed()

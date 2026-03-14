@@ -570,7 +570,7 @@ The world model is therefore not an optional technical feature. It is a core exp
 
 # Part IV. Technical architecture and implementation
 
-Technical architecture is organized by **release plan**. **v0.1** delivers **SurfaceView** (rendering pipeline, SurfaceDataPackage, globe and debug preview). **v0.2** delivers the **ASCOPE/PMESII foundation** (five layers, FactStore spine, matrix model, materialization)—the infrastructure for world generation. SurfaceView is specified first (9.1), then the ASCOPE/PMESII foundation (9.2).
+Technical architecture is organized by **release plan**. **v0.1** delivers the **SurfaceView vertical slice** end-to-end: user sets seed and world parameters (e.g. hydrology); a deterministic world generator produces a high-detail fantasy world map; one pipeline detects planet features from that map; another pipeline builds the GLSL (or shading) for the globe from that data; the result is displayed to the user. **v0.2** delivers the **ASCOPE/PMESII foundation** (five layers, FactStore spine, matrix model, materialization). SurfaceView is specified first (9.1), then the ASCOPE/PMESII foundation (9.2).
 
 ---
 
@@ -578,7 +578,7 @@ Technical architecture is organized by **release plan**. **v0.1** delivers **Sur
 
 ## Status
 
-Draft 1
+Draft 2
 
 ## Working Name
 
@@ -586,46 +586,40 @@ Draft 1
 
 ## Purpose
 
-SurfaceView is the MythicWorldGen subsystem responsible for turning generated or authored world-surface data into a readable, attractive, and debuggable visual presentation on a 3D surface.
+SurfaceView is the MythicWorldGen subsystem for the **v0.1 vertical slice**. It delivers an end-to-end flow: the user sets a **seed** and **world parameters** (e.g. hydrology, climate, landmass character) to **deterministically generate** a high-detail fantasy world map; one **pipeline** detects planet features (continents, coastlines, rivers, etc.) from that map; another **pipeline** builds the **GLSL** (or shading configuration) for the globe from that feature and world data; the result is **displayed** to the user on a 3D globe with beauty and debug modes.
 
-SurfaceView does **not** generate world meaning. It renders world meaning that has already been produced elsewhere.
+Within that slice, SurfaceView is responsible for:
 
-Its job is to:
-
-* accept structured world surface data
-* validate and prepare that data for rendering
-* generate or bind render textures
-* apply those textures to a 3D surface in Godot using C# and shaders
-* support both beauty rendering and debug/analysis rendering
+* **World generation**: deterministic production of a high-detail world map from seed and parameters (e.g. hydrology)
+* **Feature-detection pipeline**: analyzing the generated map to detect planet features (continents, water bodies, rivers, etc.)
+* **Shader/GLSL-building pipeline**: producing the shading (GLSL or equivalent) for the globe from feature and world data
+* **Display**: accepting the resulting surface data (and/or shader output), validating and preparing it, binding textures and materials, and rendering on a 3D globe with beauty and debug/analysis views
 
 ## Design Law
 
-> SurfaceView consumes world meaning as data. It does not invent world meaning inside the shader.
+> The shader consumes world meaning as data. It does not invent world meaning (e.g. continent detection, semantic rules) inside the shader; that is produced by the feature-detection and world-generation pipelines.
 
 ---
 
 ## 9.1.1 Scope
 
-### In Scope
+### In Scope (v0.1)
 
 SurfaceView will:
 
-* render a world surface onto a sphere or equivalent surface mesh
-* support texture-driven shading from generated data
-* support elevation-driven displacement or pseudo-relief
-* support visual treatment for land, water, rivers, climate, and surface classes
-* support multiple render modes for presentation and debugging
-* expose a stable data contract between world generation and rendering
+* let the **user set seed and world parameters** (e.g. hydrology, climate, landmass) to drive deterministic world generation
+* **generate a high-detail fantasy world map** deterministically from that seed and those parameters
+* run a **feature-detection pipeline** that analyzes the generated map and detects planet features (continents, coastlines, rivers, etc.)
+* run a **shader/GLSL-building pipeline** that produces the shading for the globe from feature and world data
+* **render** the world surface on a sphere (or equivalent) with texture-driven shading, elevation-driven displacement, and visual treatment for land, water, rivers, climate, and surface classes
+* support **multiple render modes** (beauty, debug, analysis) and a stable **data contract** (`SurfaceDataPackage`) between generation, feature detection, and rendering
 * be implemented in C# inside Godot from the beginning
 
-### Out of Scope
+### Out of Scope (v0.1)
 
 SurfaceView will not:
 
-* perform world generation
-* perform continent detection or semantic analysis on the GPU
-* own biome generation logic
-* own hydrology simulation logic
+* perform continent detection or semantic analysis **on the GPU** (feature detection is a CPU pipeline)
 * be responsible for editor-side world authoring workflows beyond preview and inspection
 * solve local terrain streaming, planetary LOD, or first-person traversal in version 1
 
@@ -659,9 +653,11 @@ SurfaceView follows a strict CPU/GPU split.
 
 The CPU side must:
 
-* receive or construct surface data layers
-* validate dimensions, projection assumptions, and ranges
-* convert generator output into GPU-ready textures
+* accept **user seed and world parameters** (e.g. hydrology) and run **deterministic world generation** to produce a high-detail map
+* run the **feature-detection pipeline** over the generated map (continents, coastlines, rivers, etc.)
+* run the **shader/GLSL-building pipeline** that produces shading configuration from feature and world data
+* receive or construct surface data layers and validate dimensions, projection assumptions, and ranges
+* convert generator and pipeline output into GPU-ready textures
 * optionally derive normal maps and packed textures
 * configure materials, textures, uniforms, and mesh bindings
 * expose debug metadata for editor inspection
@@ -689,8 +685,25 @@ The shader must not:
 
 ## 9.1.4 High-Level System Overview
 
+**v0.1 vertical slice (end-to-end):**
+
 ```text
-World Model / Surface Generator / Authored Data
+User (seed, world parameters e.g. hydrology)
+                |
+                v
+            WorldSpec
+                |
+                v
+     Pipeline (DAG of stages)
+     physical → grid → seeds → heightmap → calibrate_ocean
+     → temperature → wind → precipitation → hydrology
+     → biomes → analyse → build_surface_package
+                |
+                v
+           WorldState
+                |
+                v
+   BuildSurfacePackage stage
                 |
                 v
         SurfaceDataPackage
@@ -710,6 +723,68 @@ World Model / Surface Generator / Authored Data
                 v
      Beauty / Debug / Analysis View
 ```
+
+---
+
+## 9.1.4a Constraint-driven, dependency-ordered pipeline
+
+v0.1 implements world generation and display using a **constraint-driven, dependency-ordered pipeline** (see prototype process).
+
+### WorldSpec
+
+**WorldSpec** is the user-facing, declarative parameter set. All fields have sane defaults; validation rejects out-of-range values.
+
+- **Identity**: `seed` (int).
+- **Physical**: `radius_km`, `axial_tilt_deg`, `max_elevation_m`, `max_depth_m`.
+- **Composition**: `land_fraction` (0–1), `target_continents` (optional).
+- **Terrain**: `mountain_pct`, `terrain_roughness`, `polar_ice`.
+- **Climate**: `avg_land_temp_c`, `aridity` (0–1).
+- **Hydrology**: `river_density` (0–1).
+- **Grid**: `resolution` (e.g. low / medium / high / ultra).
+
+No Godot types; engine-agnostic.
+
+### WorldState
+
+**WorldState** is the mutable accumulator filled by the pipeline. It holds:
+
+- **Physical derived**: circumference_km, surface_area_km2.
+- **Grid**: W, H, cell_km_x, cell_km_y, cell_area.
+- **Seeds**: sub-seed dictionary (one per stage or named stream).
+- **Arrays** (float[]/byte[]/int[] as appropriate): latitude, raw_heightmap, sea_level, heightmap, land_mask, elevation_m, temperature, wind_u, wind_v, ocean_dist, precipitation, moisture, flow_dir, flow_acc, river_mask, rivers (list of paths), biomes.
+- **Analysis** (optional): structured report (continent/island counts, oceans/seas/lakes, mountain ranges, rivers).
+
+Engine-agnostic; no Godot types.
+
+### Pipeline engine
+
+- **Stages** register with `depends_on` (list of product names) and `provides` (list of product names). The pipeline builds a DAG from these edges and **topologically sorts** (e.g. Kahn’s algorithm).
+- **Execution**: single entry point `Run(WorldSpec spec, ISeededRng rng) -> WorldState`. For each stage in order, the pipeline invokes the stage with `(spec, state, rng)`. Stages mutate `state`.
+- **Determinism**: the pipeline receives a seeded RNG; stages that need an independent stream use a named sub-seed (e.g. spawned from the main seed) so the same spec + seed yields identical WorldState.
+
+### Stage sequence (conceptual)
+
+1. **physical** → circumference, surface_area  
+2. **grid** → cell_dims, latitude_array  
+3. **seeds** → sub_seeds  
+4. **heightmap** → raw_terrain (noise, warp, polar falloff, vignette)  
+5. **calibrate_ocean** → land_mask, elevation (binary search sea level to hit land_fraction)  
+6. **temperature** → temperature_field (calibrate to avg_land_temp_c)  
+7. **wind** → wind_field  
+8. **precipitation** → precip_field, moisture_field  
+9. **hydrology** → rivers (flow dir, flow acc, river_density → threshold, river_mask, traced paths)  
+10. **biomes** → biome_map  
+11. **analyse** → feature report (continents, islands, oceans/seas/lakes, mountains, rivers)  
+12. **build_surface_package** → SurfaceDataPackage (from WorldState) for the existing validator → texture → material → globe path  
+
+### Calibration
+
+Some stages **calibrate** to hit spec targets: e.g. **calibrate_ocean** binary-searches sea level so land fraction matches `land_fraction`; **temperature** applies an offset so mean land temperature matches `avg_land_temp_c`. This keeps the world responsive to user parameters.
+
+### Mapping to existing spec
+
+- **Feature-detection pipeline** = the **analyse** stage(s) (CPU-only; labels continents, islands, water bodies, rivers, mountains).
+- **Shader/GLSL-building pipeline** = the **build_surface_package** stage (and any later stages that produce shader config): they turn WorldState into SurfaceDataPackage so the existing SurfaceValidator → SurfaceTextureBuilder → SurfaceMaterialBinder → globe path can display it.
 
 > **REVIEW:** Confirm this pipeline aligns with the existing FactStore → materialization flow in Section 9.2 and that SurfaceDataPackage is the handoff from “world meaning” to “view” rather than duplicating core domain types.
 
@@ -1498,7 +1573,7 @@ The generation flow is:
 
 ## 9.2.6 First Milestone
 
-The first shipped milestone (**v0.1**) is the **SurfaceView vertical slice**: data contract (`SurfaceDataPackage`), validation, Godot texture pipeline, 3D globe and 2D debug preview, beauty and debug render modes. See 9.1 (SurfaceView) above. This proves the rendering pipeline and data handoff before expanding into generation.
+The first shipped milestone (**v0.1**) is the **SurfaceView vertical slice** end-to-end: user sets seed and world parameters (e.g. hydrology); deterministic world generator produces a high-detail fantasy world map; feature-detection pipeline detects planet features; shader/GLSL-building pipeline produces shading from that data; result is displayed on a 3D globe with beauty and debug modes. See 9.1 (SurfaceView) above.
 
 Subsequent milestones target:
 

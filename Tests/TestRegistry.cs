@@ -27,6 +27,10 @@ public static class TestRegistry
             new TestSuiteIntegrity(),
             new TestAppBootstrap(),
             new TestWorldWorkbenchFlow(),
+            new TestSurfaceValidator(),
+            new TestSurfaceDebugPreview(),
+            new TestNormalMapBuilder(),
+            new TestSurfacePipeline(),
         };
     }
 }

@@ -1,5 +1,6 @@
 ; Engine configuration file.
-; It's best edited using the editor and not directly.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
 ;
 ; Format:
 ;   [section] ; section goes between []
@@ -12,13 +13,8 @@ config_version=5
 config/name="MythicWorldGen"
 run/main_scene="res://src/app/MainApp.tscn"
 config/features=PackedStringArray("4.6", "C#", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://MythicWorldGen.png"
 
 [dotnet]
 
 project/assembly_name="MythicWorldGen"
-
-[rendering]
-
-renderer/rendering_method="forward_plus"
-
