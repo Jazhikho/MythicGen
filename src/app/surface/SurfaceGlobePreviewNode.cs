@@ -10,12 +10,18 @@ namespace MythicWorldGen.App.Surface;
 public partial class SurfaceGlobePreviewNode : SubViewportContainer
 {
     private SubViewport? _viewport;
+    private Node3D? _globePivot;
     private MeshInstance3D? _meshInstance;
     private Camera3D? _camera;
     private DirectionalLight3D? _light;
     private SurfaceTextureSet? _textureSet;
     private SurfaceMetadata? _metadata;
     private RenderProfile _currentProfile = RenderProfile.Beauty;
+
+    private bool _dragging;
+    private float _rotateY;
+    private float _rotateX;
+    private const float RotateSpeed = 0.004f;
 
     /// <summary>
     /// Gets or sets the current render profile.
@@ -79,15 +85,42 @@ public partial class SurfaceGlobePreviewNode : SubViewportContainer
     /// </summary>
     public bool HasTextureSet => _textureSet != null;
 
+    /// <summary>
+    /// Gets the composited map texture for expansion/fullscreen view, or null if none.
+    /// </summary>
+    public Texture2D? GetMapTexture() => _textureSet?.MapTexture;
+
     /// <inheritdoc />
     public override void _Ready()
     {
         _viewport = GetNodeOrNull<SubViewport>("SubViewport");
         if (_viewport != null)
         {
-            _meshInstance = _viewport.GetNodeOrNull<MeshInstance3D>("Globe");
+            _globePivot = _viewport.GetNodeOrNull<Node3D>("GlobePivot");
+            _meshInstance = _viewport.GetNodeOrNull<MeshInstance3D>("GlobePivot/Globe");
             _camera = _viewport.GetNodeOrNull<Camera3D>("Camera3D");
             _light = _viewport.GetNodeOrNull<DirectionalLight3D>("DirectionalLight3D");
+        }
+
+        GuiInput += OnGuiInput;
+    }
+
+    private void OnGuiInput(InputEvent ev)
+    {
+        if (ev is InputEventMouseButton mb)
+        {
+            if (mb.ButtonIndex == MouseButton.Left)
+            {
+                _dragging = mb.Pressed;
+            }
+        }
+
+        if (ev is InputEventMouseMotion mm && _dragging && _globePivot != null)
+        {
+            _rotateY -= mm.Relative.X * RotateSpeed;
+            _rotateX -= mm.Relative.Y * RotateSpeed;
+            _rotateX = Math.Clamp(_rotateX, -1.2f, 1.2f);
+            _globePivot.Rotation = new Vector3(_rotateX, _rotateY, 0f);
         }
     }
 

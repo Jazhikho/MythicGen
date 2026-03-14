@@ -2,6 +2,32 @@
 
 This log records significant AI-assisted artifacts for MythicWorldGen.
 
+## 2026-03-14
+
+- Tool or model used: Cursor (Composer)
+- Task purpose: Implement v0.1 SurfaceView vertical slice per Design Document Section 9.1 and execution plan: data contract, validator, texture pipeline, globe, beauty/debug/analysis modes, live preview
+- Input materials used: User request; `Docs/DesignDocument.md` Section 9.1; `Docs/Releases/v0.1.0.0/ReleaseScope.md`; `Docs/Roadmap.md`; `Docs/ProjectStructure.md`; execution plan (v0.1 SurfaceView); existing `src/` and `Tests/` structure
+- What AI produced: Domain types (`SurfaceDataPackage`, `SurfaceMetadata`, enums, `SurfaceValidator`, `SurfacePalette`); `SurfaceTextureBuilder`, `SurfaceTextureSet`, `NormalMapBuilder`; `SurfaceMaterialBinder`; `SurfaceGlobePreviewNode`, `SurfaceDebugPreviewNode`; shaders (`SurfaceBeauty`, `SurfaceDebug`, `SurfaceAnalysis`, `SurfacePlaceholder`); `SurfacePreview` screen with globe, 2D debug, mode selector; Welcome screen "SurfaceView Preview" button; unit and integration tests (30 total); `VERSION.md` bumps 0.0.1.0–0.0.1.5; `Docs/ProjectStructure.md` update; git commit
+- What the user accepted: Pending user review
+- What the user rejected: N/A
+- What the user changed: N/A
+- Validation method used: `dotnet build MythicWorldGen.sln`; headless tests `godot-mono.exe --path . --headless --script res://Tests/RunTestsHeadless.gd` (30 passed)
+- Final approver: Pending
+- Credit: Cursor for implementation
+
+## 2026-03-14
+
+- Tool or model used: Cursor
+- Task purpose: Create asset tracking document and add the program icon (Flaticon dragon icon) to it; log actions in AI-Assistance-Log
+- Input materials used: User request; screenshot/description of Flaticon dragon icon page (Dragon free icon, ID 2602964, author Icongeek26, Flaticon License with attribution required)
+- What AI produced: `Docs/Assets.md` created with purpose statement and one asset entry (Dragon free icon: source URL, author, license, attribution requirement, use as program icon, formats, date added). New AI-Assistance-Log entry for this task.
+- What the user accepted: Pending user review
+- What the user rejected: N/A
+- What the user changed: N/A
+- Validation method used: Cross-check of asset details against image description; doc matches user rule (Assets.md in Docs folder for 3rd party assets)
+- Final approver: Approved by Christopher B. Del Gesso
+- Credit: Cursor for doc creation and log entry
+
 ## 2026-03-13 (final review pass)
 
 - Tool or model used: Cursor/Codex (edits per user final review)

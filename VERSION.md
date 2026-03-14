@@ -5,7 +5,7 @@
 - Version: `0.0.1.12`
 - Date: `2026-03-14`
 - Type: `bugfix`
-- Summary: Globe pole pinch and seam fix; right panel scroll so UI stays on screen; commit remaining uncommitted files.
+- Summary: Globe pole pinch and seam fix; right panel scroll so UI stays on screen.
 
 ## History
 
@@ -13,6 +13,7 @@
 
 - SurfaceBeauty.gdshader: Equirectangular UV with fract(UV.x) to remove vertical seam; repeat_enable on samplers; pole blend (top/bottom 6%) toward uniform pole color to reduce pinching.
 - SurfacePreview: Right panel content wrapped in RightPanelScroll (ScrollContainer) so parameters, summary, and controls scroll when window is short; node paths updated in scene and C#.
+- Catch-up: committed previously uncommitted AI-Assistance-Log, TestScene/TestSceneCSharp, program icon (MythicWorldGen.png + import), SurfaceGlobePreview and SurfaceMaterialBinder edits.
 
 ### 0.0.1.11
 

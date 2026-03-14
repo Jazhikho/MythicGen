@@ -8,4 +8,3 @@ func _ready() -> void:
     return
 
   add_child(test_scene.instantiate())
-

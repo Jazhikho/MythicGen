@@ -10,27 +10,27 @@ namespace MythicWorldGen.Tests;
 /// </summary>
 public partial class TestSceneCSharp : Node
 {
-    /// <summary>
-    /// Runs the registered suites when the scene enters the tree.
-    /// </summary>
-    public override async void _Ready()
-    {
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+	/// <summary>
+	/// Runs the registered suites when the scene enters the tree.
+	/// </summary>
+	public override async void _Ready()
+	{
+		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
-        DotNetTestRunner runner = new DotNetTestRunner();
-        IReadOnlyList<DotNetTestResult> results = await runner.RunAsync(TestRegistry.CreateSuites(), GD.Print);
+		DotNetTestRunner runner = new DotNetTestRunner();
+		IReadOnlyList<DotNetTestResult> results = await runner.RunAsync(TestRegistry.CreateSuites(), GD.Print);
 
-        int passedCount = results.Count(static result => result.Passed);
-        int failedCount = results.Count - passedCount;
+		int passedCount = results.Count(static result => result.Passed);
+		int failedCount = results.Count - passedCount;
 
-        GD.Print($"SUMMARY Passed={passedCount} Failed={failedCount}");
+		GD.Print($"SUMMARY Passed={passedCount} Failed={failedCount}");
 
-        if (failedCount > 0)
-        {
-            GetTree().Quit(1);
-            return;
-        }
+		if (failedCount > 0)
+		{
+			GetTree().Quit(1);
+			return;
+		}
 
-        GetTree().Quit(0);
-    }
+		GetTree().Quit(0);
+	}
 }

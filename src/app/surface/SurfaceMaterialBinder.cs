@@ -128,7 +128,7 @@ public static class SurfaceMaterialBinder
         material.SetShaderParameter(NormalTextureUniform, textureSet.NormalTexture ?? GetFlatNormal1x1());
         material.SetShaderParameter(TemperatureTextureUniform, textureSet.TemperatureTexture ?? GetBlack1x1());
         material.SetShaderParameter(SeaLevelUniform, metadata.SeaLevelReference);
-        material.SetShaderParameter(DisplacementStrengthUniform, 0.15f);
+        material.SetShaderParameter(DisplacementStrengthUniform, 0f);
         material.SetShaderParameter(SnowLineUniform, 0.85f);
         material.SetShaderParameter(RimStrengthUniform, 0.4f);
         return material;
