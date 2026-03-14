@@ -2,18 +2,28 @@
 
 ## Current
 
-- Version: `0.0.1.12`
+- Version: `0.0.1.13`
 - Date: `2026-03-14`
-- Type: `bugfix`
-- Summary: Globe pole pinch and seam fix; right panel scroll so UI stays on screen.
+- Type: `feature`
+- Summary: Stronger globe shading; single render mode (Map only); resolution in summary; .uid in gitignore; UI polish.
 
 ## History
+
+### 0.0.1.13
+
+- SurfaceBeauty.gdshader: Stronger shading—diffuse 0.25+0.75*NdotL, normal influence 0.85, rim 0.65 so globe reads clearly.
+- Single render mode: Removed Render Mode dropdown; globe always uses beauty material; 2D preview shows only composited Map (removed layer picker and extra layers).
+- SurfacePreview: Summary shows Resolution (name and W×H) so resolution choice is visible after Generate; removed ModePicker and OnModeSelected.
+- SurfaceDebugPreviewNode: Displays only Map texture; LayerPicker removed from scene and script.
+- .gitignore: Added *.uid so generated UIDs are not tracked.
+- VERSION.md: Renamed "Catch-up" to "Chore" for 0.0.1.12 history entry.
+- SurfacePreview UI: Panel StyleBoxFlat (background, left/top border, corner radius); section labels 14px, summary text 13px; separation 12.
 
 ### 0.0.1.12
 
 - SurfaceBeauty.gdshader: Equirectangular UV with fract(UV.x) to remove vertical seam; repeat_enable on samplers; pole blend (top/bottom 6%) toward uniform pole color to reduce pinching.
 - SurfacePreview: Right panel content wrapped in RightPanelScroll (ScrollContainer) so parameters, summary, and controls scroll when window is short; node paths updated in scene and C#.
-- Catch-up: committed previously uncommitted AI-Assistance-Log, TestScene/TestSceneCSharp, program icon (MythicWorldGen.png + import), SurfaceGlobePreview and SurfaceMaterialBinder edits.
+- Chore: committed previously uncommitted edits (AI-Assistance-Log, TestScene, program icon, SurfaceGlobePreview and SurfaceMaterialBinder).
 
 ### 0.0.1.11
 

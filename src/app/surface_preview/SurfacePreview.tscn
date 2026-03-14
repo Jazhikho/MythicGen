@@ -1,8 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/app/surface_preview/SurfacePreview.cs" id="1"]
 [ext_resource type="PackedScene" path="res://src/app/surface/SurfaceGlobePreview.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://src/app/surface/SurfaceDebugPreview.tscn" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.22, 0.22, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.35, 0.35, 0.38, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
 
 [node name="SurfacePreview" type="Control"]
 layout_mode = 3
@@ -33,6 +43,7 @@ size_flags_vertical = 3
 [node name="DebugPanel" type="PanelContainer" parent="Main"]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Margin" type="MarginContainer" parent="Main/DebugPanel"]
 layout_mode = 2
@@ -286,6 +297,7 @@ text = "Expand map"
 
 [node name="SummaryLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "World Summary"
 autowrap_mode = 2
 
@@ -301,12 +313,10 @@ size_flags_vertical = 0
 text = "Generate a world to see continent count, water bodies, mountains, rivers, and climate."
 autowrap_mode = 2
 
-[node name="ModeLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
+[node name="MapPreviewLabel" type="Label" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
 layout_mode = 2
-text = "Render Mode"
-
-[node name="ModePicker" type="OptionButton" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox"]
-layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Map Preview"
 
 [node name="DebugPreview" parent="Main/DebugPanel/Margin/RightPanelScroll/RightVBox" instance=ExtResource("3")]
 layout_mode = 2

@@ -59,14 +59,14 @@ void fragment() {
 	vec3 norm = NORMAL;
 	vec3 normal_map = texture(normal_texture, uv).rgb;
 	vec3 tangent_normal = normal_map * 2.0 - 1.0;
-	norm = normalize(norm + tangent_normal * 0.5);
+	norm = normalize(norm + tangent_normal * 0.85);
 
 	float NdotL = max(0.0, dot(norm, normalize(light_direction)));
-	float diffuse = 0.5 + 0.5 * NdotL;
+	float diffuse = 0.25 + 0.75 * NdotL;
 
 	float rim = 1.0 - max(0.0, dot(norm, VIEW));
-	rim = pow(rim, 2.0) * rim_strength;
-	vec3 final_color = base_color * diffuse + vec3(0.6, 0.7, 0.9) * rim;
+	rim = pow(rim, 2.0) * 0.65;
+	vec3 final_color = base_color * diffuse + vec3(0.55, 0.65, 0.85) * rim;
 
 	// Soften pole pinch: blend toward a uniform pole color (ice/water tint).
 	vec3 pole_color = mix(vec3(0.5, 0.6, 0.85), vec3(0.7, 0.8, 0.95), temp);

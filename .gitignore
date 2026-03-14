@@ -11,3 +11,4 @@ obj/
 *.log
 *.nupkg
 *.sln.docstates
+*.uid

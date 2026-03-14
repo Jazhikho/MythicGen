@@ -18,7 +18,6 @@ public partial class SurfacePreview : Control
 
     private SurfaceGlobePreviewNode? _globe;
     private SurfaceDebugPreviewNode? _debugPreview;
-    private OptionButton? _modePicker;
     private SpinBox? _seedSpinBox;
     private OptionButton? _resolutionOption;
     private SpinBox? _landFractionSpinBox;
@@ -44,7 +43,6 @@ public partial class SurfacePreview : Control
     {
         _globe = GetNodeOrNull<SurfaceGlobePreviewNode>("Main/GlobePanel/Globe");
         _debugPreview = GetNodeOrNull<SurfaceDebugPreviewNode>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/DebugPreview");
-        _modePicker = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ModePicker");
         _seedSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/SeedRow/SeedSpinBox");
         _resolutionOption = GetNodeOrNull<OptionButton>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/ResolutionRow/ResolutionOption");
         _landFractionSpinBox = GetNodeOrNull<SpinBox>("Main/DebugPanel/Margin/RightPanelScroll/RightVBox/ParamsScroll/VBox/LandFractionRow/LandFractionSpinBox");
@@ -72,15 +70,6 @@ public partial class SurfacePreview : Control
             _resolutionOption.AddItem("High");
             _resolutionOption.AddItem("Ultra");
             _resolutionOption.Selected = 1;
-        }
-
-        if (_modePicker != null)
-        {
-            _modePicker.Clear();
-            _modePicker.AddItem("Beauty");
-            _modePicker.AddItem("Debug");
-            _modePicker.AddItem("Analysis");
-            _modePicker.ItemSelected += OnModeSelected;
         }
 
         if (_generateButton != null)
@@ -237,15 +226,17 @@ public partial class SurfacePreview : Control
         sb.Append(" km  |  Surface ");
         sb.Append(state.SurfaceAreaKm2.ToString("N0"));
         sb.Append(" km²");
-        sb.Append("\nGrid ");
+        sb.Append("\nResolution: ");
+        sb.Append(spec.Resolution);
+        sb.Append(" (");
         sb.Append(state.W);
         sb.Append("×");
         sb.Append(state.H);
-        sb.Append("  (");
+        sb.Append(")  |  Cell ");
         sb.Append(state.CellKmX.ToString("N0"));
         sb.Append("×");
         sb.Append(state.CellKmY.ToString("N0"));
-        sb.Append(" km/cell)");
+        sb.Append(" km");
         sb.Append("\nLand ");
         sb.Append(landPct.ToString("F1"));
         sb.Append("% / Water ");
@@ -504,27 +495,6 @@ public partial class SurfacePreview : Control
         if (_debugPreview != null)
         {
             _debugPreview.SetPackage(package);
-        }
-    }
-
-    private void OnModeSelected(long index)
-    {
-        if (_globe == null)
-        {
-            return;
-        }
-
-        if (index == 0)
-        {
-            _globe.CurrentProfile = RenderProfile.Beauty;
-        }
-        else if (index == 1)
-        {
-            _globe.CurrentProfile = RenderProfile.Debug;
-        }
-        else if (index == 2)
-        {
-            _globe.CurrentProfile = RenderProfile.Analysis;
         }
     }
 
