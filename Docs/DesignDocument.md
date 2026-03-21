@@ -166,15 +166,15 @@ For comparison with related projects (e.g. StarGen), see **Annex A. Differentiat
 
 MythicWorldGen should treat fantasy worlds as the product of layered interaction among:
 
-1. **Cosmology**
-2. **Geography and magical landscape**
+1. **Geography and magical landscape**
+2. **Ecology**
 3. **Species origins and constraints**
-4. **Ecology**
-5. **Culture and social organization**
-6. **Religion and cosmological interpretation**
-7. **Political formation**
+4. **Culture and social organization**
+5. **Political formation**
+6. **Cosmology**
+7. **Religion and cosmological interpretation**
 8. **Historical events and memory**
-9. **Current pressures and conflict zones**
+9.  **Current pressures and conflict zones**
 10. **Adventure opportunities**
 
 Each layer should influence the next, and later layers should be able to feed back into earlier ones where appropriate.
